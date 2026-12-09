@@ -55,19 +55,19 @@ E00-S03 (licence, LB-1) ──────────────────�
 
 | Epic | Title | Phase | Window | Status | Tasks done |
 |---|---|---|---|---|---|
-| E00 | Project foundation, accounts and licence | 0 | 9 – 16 Dec | IN PROGRESS | 9 / 19 |
+| E00 | Project foundation, accounts and licence | 0 | 9 – 16 Dec | IN PROGRESS | 10 / 20 |
 | E01 | Tooling, skeleton, deploy and design system | 1 | Wk 1–2 | TODO | 0 / 22 |
-| E02 | Market data pipeline | 1 | Wk 1 | TODO | 0 / 14 |
+| E02 | Market data pipeline | 1 | Wk 1 | TODO | 0 / 16 |
 | E03 | Authentication (Google + Workers + D1) | 1 | Wk 2 | TODO | 0 / 16 |
-| E04 | Data delivery in the app | 1 | Wk 2 | TODO | 0 / 8 |
+| E04 | Data delivery in the app | 1 | Wk 2 | TODO | 0 / 9 |
 | E05 | Charting | 1 | Wk 2 | TODO | 0 / 14 |
 | E06 | Replay | 1 | Wk 3 | TODO | 0 / 8 |
 | E07 | Simulation engine | 1 | Wk 3 | TODO | 0 / 12 |
 | E08 | Trading UI | 1 | Wk 4 | TODO | 0 / 7 |
 | E09 | Analytics and results | 1 | Wk 4 | TODO | 0 / 7 |
-| E10 | Sessions, persistence and JSON | 1 | Wk 4 | TODO | 0 / 8 |
+| E10 | Sessions, persistence and JSON | 1 | Wk 4 | TODO | 0 / 9 |
 | E11 | Telemetry and consent | 1 | Wk 5 | TODO | 0 / 5 |
-| E12 | Launch readiness and feedback | 1 | Wk 5 → 31 Jan | TODO | 0 / 15 |
+| E12 | Launch readiness and feedback | 1 | Wk 5 → 31 Jan | TODO | 0 / 16 |
 | E13 | Google Drive sync | 2 | Feb | TODO | stories only |
 | E14 | Custom data upload | 2 | Feb | TODO | stories only |
 | E15 | Multi-market instrument model | 2 | Feb | TODO | stories only |
@@ -99,6 +99,7 @@ Phase 2 and 3 stories are split into tasks in the last week of the previous phas
 | E00-S01-T06 | Commit docs on branch `docs/initial-specs` | chore | DONE |
 | E00-S01-T07 | Push branch and open PR to `main` ([PR #1](https://github.com/brightselva/vooruit/pull/1)) | chore | DONE |
 | E00-S01-T08 | Add UI design system + motion spec and engineering standards; wire UX requirements and E01-S04 | docs | DONE |
+| E00-S01-T09 | Spec corrections from review: two-stage data delivery (R2 vs CDN), engine slippage direction, editable cost profile, cost-inclusive risk sizing, spread quality, timezone evidence | change | DONE |
 
 #### E00-S02 — Accounts and access 👤 · `IN PROGRESS`
 *As the owner, I set up the accounts so that the app can be built and deployed at $0.*
@@ -107,7 +108,7 @@ Phase 2 and 3 stories are split into tasks in the last week of the previous phas
 | ID | Task | Type | Status |
 |---|---|---|---|
 | E00-S02-T01 | 👤 Create Cloudflare account, enable 2FA, share **Account ID** | owner | TODO |
-| E00-S02-T02 | 👤 Enable R2 (card required, $0 within free tier). Create private bucket `vooruit-market-data`. | owner | TODO |
+| E00-S02-T02 | 👤 Enable R2 (card required, $0 within free tier). Create private bucket `vooruit-market-data` with location hint **APAC**. No public custom domain, no `r2.dev` URL. | owner | TODO |
 | E00-S02-T03 | 👤 Create R2 API tokens: app (read-only, bucket-scoped) → Pages secrets; pipeline (read/write) → local `tools/data-pipeline/.env` | owner | TODO |
 | E00-S02-T04 | 👤 Create D1 databases `vooruit-db` and `vooruit-db-preview`. Share their IDs. | owner | TODO |
 | E00-S02-T05 | 👤 Create Pages project `vooruit` linked to GitHub `brightselva/vooruit` (prod branch `main`) | owner | TODO |
@@ -192,10 +193,12 @@ Depends on: — (upload needs E00-S02-T02/T03) · Reqs: DATA-01, DATA-04, DATA-0
 |---|---|---|---|
 | E02-S01-T01 | Streaming MT5 CSV parser (`tools/data-pipeline`) | feature | TODO |
 | E02-S01-T02 | Hard validation rules V-01…V-08 + soft rules Q-01…Q-04 (shared code in `src/core/market-data/normalise`) | feature | TODO |
-| E02-S01-T03 | Server time (NY+7h) → UTC conversion + tests T-TZ-1, T-TZ-2 | feature | TODO |
-| E02-S01-T04 | Gap classification + per-instrument quality report JSON | feature | TODO |
+| E02-S01-T03 | Server time (NY+7h) → UTC conversion + automated tests T-TZ-1…T-TZ-5 | feature | TODO |
+| E02-S01-T04 | Gap classification + per-instrument quality report JSON incl. spread statistics (T-SPREAD) | feature | TODO |
 | E02-S01-T05 | Instrument metadata module. Verify metal contract sizes against Pepperstone specs. | feature | TODO |
 | E02-S01-T06 | 👤 (Optional) Re-export so all instruments end on the same date | owner | TODO |
+| E02-S01-T07 | Independent timezone reference check (T-TZ-REF): sample ≥ 20 converted bars across seasons and DST weeks against an independent UTC-stamped source. **Release gate.** | test | TODO |
+| E02-S01-T08 | Capture Pepperstone's documented MT5 server-time convention (URL + date) in the quality report | docs | TODO |
 
 #### E02-S02 — Encode and publish · `TODO`
 **Acceptance:** 144 quarterly VBAR partitions + manifest are in R2 under `datasets/2026.12.1/`. `data:verify` passes. Round-trip is lossless.
@@ -268,8 +271,9 @@ Depends on: E02-S02, E03-S01 · Reqs: DATA-01…09, NFR-01, NFR-06
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E04-S01-T01 | `GET /api/data/manifest` (R2 binding, edge cache 1 h, ETag) | feature | TODO |
-| E04-S01-T02 | `POST /api/data/links` (presign with `aws4fetch`, ≤ 32 ids, version check) | feature | TODO |
+| E04-S01-T01 | `GET /api/data/manifest` (R2 binding, browser cache 1 h, ETag, isolate memory cache) | feature | TODO |
+| E04-S01-T02 | `POST /api/data/links` (stage A: presign on the R2 S3 endpoint with `aws4fetch`, ≤ 32 ids, version check, stage-agnostic response) | feature | TODO |
+| E04-S01-T03 | Measure cold download latency from India, EU and US against NFR-01. If it fails, bring E12-S03-T05 forward. | test | TODO |
 
 #### E04-S02 — Download, verify, decode and cache · `TODO`
 *As a trader, I want data to load quickly with visible progress, and instantly next time.*
@@ -360,9 +364,9 @@ Depends on: E02-S02-T01 (Bar types) · Reqs: TRD-01…11, NFR-08 · Spec: [BACKT
 | ID | Task | Type | Status |
 |---|---|---|---|
 | E07-S01-T01 | Engine types, config and account model | feature | TODO |
-| E07-S01-T02 | Spread (historical/fixed + adjustment), commission and slippage models | feature | TODO |
+| E07-S01-T02 | Cost profile (fixed/historical spread with per-instrument defaults, commission, slippage) + adverse slippage direction table (§4.2) | feature | TODO |
 | E07-S01-T03 | Market orders: `cursorClose`, queued when market is closed, `nextOpen` policy | feature | TODO |
-| E07-S01-T04 | Submit validation and reject codes. Risk-% sizing. | feature | TODO |
+| E07-S01-T04 | Submit validation and reject codes. Cost-inclusive risk-% sizing (§5.2). | feature | TODO |
 
 #### E07-S02 — Position management · `TODO`
 **Acceptance:** golden scenarios E-02…E-05, E-08, E-10, E-12…E-14 pass.
@@ -443,7 +447,8 @@ Depends on: E04-S01 (manifest), E07-S03-T01 · Reqs: SES-01…11, EXP-01…05
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E10-S01-T01 | New-session wizard (instrument, range, account, costs, sizing) with defaults and directional step slides (M-07) | feature | TODO |
+| E10-S01-T01 | New-session wizard (instrument, range, account, **editable cost profile with defaults**, sizing) and directional step slides (M-07) | feature | TODO |
+| E10-S01-T03 | Edit the cost profile during a session (applies to new orders, logged as an action) + save personal defaults per instrument (SES-13, S) | feature | TODO |
 | E10-S01-T02 | Session list: expanding cards (M-04), drag reorder (M-09), rename, delete with undo (M-11) | feature | TODO |
 
 #### E10-S02 — Local persistence · `TODO`
@@ -514,6 +519,7 @@ Depends on: E01–E11, E00-S03 · Reqs: NFR-01…15, FDB-01…03 · Launch: **14
 | E12-S03-T02 | Cost and usage checklist (Workers, D1, R2 dashboards; 70k/day trigger) | chore | TODO |
 | E12-S03-T03 | Production deploy + smoke test | chore | TODO |
 | E12-S03-T04 | Moderated usability test with ≥ 5 traders (release criterion) | test | TODO |
+| E12-S03-T05 | Stage B data delivery: data Worker on `data.<domain>` with HMAC tokens + edge cache (ADR-015). Needs a custom domain. | feature | TODO |
 
 #### E12-S04 — Launch and feedback campaign (14 – 31 Jan) · `TODO`
 

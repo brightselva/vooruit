@@ -26,7 +26,7 @@ flowchart LR
   U -- "/api/session, /api/auth/*, /api/data/*" --> F
   F --> D
   F -- "R2 binding (manifest)\n+ presigns URLs" --> R
-  U -- "GET presigned URL (direct)" --> R
+  U -- "GET presigned URL\n(R2 S3 endpoint, no CDN cache)" --> R
   U -- "ID token (popup / One Tap)" --> G
   F -- "verify token (Google JWKS)" --> G
   U -- "drive.file (token client)" --> GD
@@ -135,7 +135,7 @@ Same origin as the app (`/api/*`), so there is no CORS for the app. `public/_rou
 | `GET /api/session` | cookie | Returns `{user}`. Re-issues the cookie if older than 24 h. | 1 read, ≤1 write/day | — |
 | `POST /api/auth/logout` | cookie | Clears cookie | — | — |
 | `DELETE /api/account` | cookie + `X-Vooruit-Confirm` header | Deletes user row, clears cookie | 1 write | — |
-| `GET /api/data/manifest` | cookie | Current dataset manifest. Edge-cached 1 h, ETag. | — | 1 read (on cache miss) |
+| `GET /api/data/manifest` | cookie | Current dataset manifest. Browser-cached 1 h (`Cache-Control: private, max-age=3600`) + ETag. Kept in isolate memory between requests. No edge cache until ADR-015. | — | 1 read (on isolate cache miss) |
 | `POST /api/data/links` | cookie | Body `{datasetVersion, partitionIds[≤32]}` → `{links:[{id,url,expiresAt}]}`. Presigned GETs valid 10 min. | 1 read | 0 (signing is local) |
 
 Errors use one shape: `{error: {code, message}}` with HTTP 400/401/403/404/429/500.
@@ -180,6 +180,27 @@ Dataset versions are **immutable**. Corrections create a new version. Format det
 | `partitions` | `[datasetVersion, partitionId]` | Compressed partition bytes + sha256 + lastAccess (LRU, default cap 500 MB) |
 | `settings` | `key` | UI preferences, consent state |
 | `drive` (P2) | `key` | Folder id, sync queue |
+
+### 7.4 Data delivery path (private data vs CDN caching)
+
+Two Cloudflare facts shape this:
+1. R2 objects only get **Cloudflare CDN caching when served through a custom domain**, and connecting a custom domain to a bucket makes it **public** unless more access controls are added.
+2. **S3 presigned URLs only work on the R2 S3 API endpoint** (`<account>.r2.cloudflarestorage.com`), **not on custom domains**, and they are not CDN-cached.
+
+So "private bucket + presigned URLs" and "CDN delivery" are separate options. Vooruit uses them in two stages:
+
+| Stage | Path | Private? | CDN cache? | Cost per download | When |
+|---|---|---|---|---|---|
+| **A: Phase 1 (default)** | Browser → presigned URL → R2 S3 endpoint | Yes (signed, 10 min) | **No** | 1 Class B op (10M/month free, then $0.36/M) | From launch on `*.pages.dev`. No domain needed. |
+| **B: Go-live upgrade (ADR-015)** | Browser → `data.<domain>/<key>?t=<hmac token>` → data Worker → edge cache → R2 binding on a miss | Yes (token checked by the Worker; bucket has no public domain) | **Yes**, per data centre | 1 Worker request (~$0.30/M after the free tier). Edge cache hits avoid R2 ops. | When a custom domain is added, or earlier if stage A misses NFR-01 |
+
+Both stages share one interface: `POST /api/data/links` returns `{id, url, expiresAt}`. The browser doesn't care which stage made the URL, so switching from A to B needs **no client change**.
+
+Stage A latency comes from the bucket's region. The bucket is created with location hint **APAC** (primary audience; E00-S02-T02). Cold-load latency is measured from India, EU and US in E04-S01-T03. If NFR-01 (< 5 s cold) fails, stage B is brought forward.
+
+Notes:
+- Each presigned URL is unique, so the browser HTTP cache can't reuse it. Vooruit caches partitions in IndexedDB by `datasetVersion + partitionId` instead (DATA-06).
+- The Cache API is not reliable on `*.workers.dev` / `*.pages.dev` hostnames, so no edge caching is assumed until there is a custom domain.
 
 ## 8. Environments and configuration
 
@@ -234,11 +255,11 @@ Assumptions: 20 session loads per active user per month, ≤ 3 Worker requests p
 | # | Rule |
 |---|---|
 | G1 | No Worker calls during replay, trading or analytics. All of it is local. |
-| G2 | ≤ 3 API calls per session load. The manifest is edge- and browser-cached with an ETag. |
+| G2 | ≤ 3 API calls per session load. The manifest is browser-cached with an ETag and memory-cached in the Function isolate. |
 | G3 | Quarterly partitions. Immutable and cached in IndexedDB by dataset version, so they are never re-downloaded. |
 | G4 | D1 writes only at signup, account deletion and a ≤ 1×/24 h login touch. |
 | G5 | `_routes.json` keeps static assets out of Functions. |
-| G6 | Downloads go **directly** from R2 via presigned URLs, not proxied through a Worker. |
+| G6 | Phase 1: downloads go **directly** from the private bucket via presigned URLs on the R2 S3 endpoint. That costs one Class B op per download and gets **no CDN caching**. IndexedDB caching makes repeat downloads rare. Edge delivery comes later (ADR-015, §7.4). |
 | G7 | A Cloudflare rate-limiting rule on `/api/*` blocks abuse that would burn quota. |
 | G8 | Workers analytics reviewed weekly after launch. Switch to Workers Paid at 70k requests/day. After that, billing notifications at $10/$25/$40 (Cloudflare has no hard spend cap). |
 
@@ -250,7 +271,7 @@ Assumptions: 20 session loads per active user per month, ≤ 3 Worker requests p
 | 002 | **Own Google sign-in on Workers + D1** | No per-user pricing: ≈ $10–50 at 2M users vs ≈ $1k–6k on Supabase | Supabase Auth ($0.00325 per MAU above 100k) |
 | 003 | **Local-first**: sessions only in browser/Drive | $0 storage, privacy, offline | Server-side session DB |
 | 004 | **UTC, integer-point, quarterly binary gzip partitions** | Exact prices, small files, few R2 ops | Monthly CSV/JSON, Parquet (heavy decoder) |
-| 005 | **Login-gated data via 10-min presigned R2 URLs** | One Worker call per load, direct R2 download | Worker proxy per file, public bucket |
+| 005 | **Phase 1: login-gated data via 10-min presigned URLs on the R2 S3 endpoint** (no CDN cache) | One Worker call per load, bucket stays private, works without a custom domain, $0 | Public custom domain on the bucket (makes the data public), presigned URLs on a custom domain (not supported by R2) |
 | 006 | **Execution on M1 bid bars, ask = bid + spread, worst case inside a bar** | Simple, conservative, documented | Tick simulation (no tick data) |
 | 007 | **GA4 + Consent Mode v2, own UUID as user_id** | Free; no PII to Google | Email as id |
 | 008 | **Drive via `drive.file` + Picker** (P2) | Non-sensitive scope, no paid security assessment | `drive` / `drive.readonly` (restricted scopes) |
@@ -260,6 +281,7 @@ Assumptions: 20 session loads per active user per month, ≤ 3 Worker requests p
 | 012 | **shadcn/ui on Radix + Tailwind v4** | Ready-made accessible components we own and restyle. No custom component boilerplate. | Hand-built components, MUI/Chakra (heavier, harder to theme) |
 | 013 | **Motion + NumberFlow + dnd-kit + Sonner** for the 12 motion patterns | Interruptible springs, layout/FLIP, accessible drag and drop, undo toasts | CSS-only (no shared layout, not interruptible), react-beautiful-dnd (unmaintained) |
 | 014 | **Theme: grey black + neon purple + ice white** | Black dominant. The accent doesn't clash with green/red buy-sell and P/L semantics. | Burgundy, cherry and crimson palettes (red accent reads as "loss") |
+| 015 | **At go-live with a custom domain: edge delivery through a data Worker** (`data.<domain>`) that checks a short-lived HMAC token from `/api/data/links`, serves from the edge cache, and falls back to the R2 binding. The bucket stays private. | CDN caching without making data public. ~1 Worker request per partition (≈ $5/month at 2M MAU, within budget). | WAF token authentication (needs a paid plan), Cloudflare Access (built for staff, not end users) |
 
 ## 11. Phase 2 and 3 extensions
 

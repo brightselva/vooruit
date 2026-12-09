@@ -26,7 +26,7 @@ This file holds **plans and release criteria**. Live delivery status lives only 
 |---|---|
 | Login | Mandatory Google sign-in (Cloudflare Worker + D1); account deletion |
 | Data | 9 Pepperstone M1 datasets, **Jan 2023 → Nov/Dec 2026**, served as login-gated, quarterly, compressed partitions from R2 |
-| Session | Instrument, date range, starting balance (USD), leverage, spread mode/adjustment, commission, slippage, position sizing |
+| Session | Instrument, date range, starting balance (USD), leverage, **editable cost profile** (spread, commission per lot, slippage, with defaults), position sizing |
 | Chart | Candles + line, M1→W1 timeframes built from M1, zoom/pan, crosshair, scales, auto-fit/reset, basic drawing tools |
 | Replay | Bar-by-bar reveal, play/pause/step, speed control, jump to date, no look-ahead |
 | Trading | Market buy/sell, volume, SL/TP, modify SL/TP, close (full), positions and history, balance/equity/margin |
