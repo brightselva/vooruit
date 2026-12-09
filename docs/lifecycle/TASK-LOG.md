@@ -1,0 +1,18 @@
+# Vooruit — Task Log
+
+> One row per task execution, oldest first. **Append only.** Corrections go in a new row that references the earlier one.
+> Times come from the system clock (`date "+%Y-%m-%d %H:%M:%S %Z"`) and are shown as IST (UTC+05:30). Duration = end − start.
+> Type: `feature` · `bug` · `change` · `test` · `docs` · `chore` · `spike` · `owner`. Status at end: `DONE` · `BLOCKED` · `PARTIAL` · `CANCELLED`.
+> Status of record lives in [LIFECYCLE-SUMMARY](LIFECYCLE-SUMMARY.md). The run narrative lives in [PROJECT-SUMMARY](PROJECT-SUMMARY.md).
+
+## Log
+
+| # | Task ID | Type | Run | Start | End | Duration | Status | Files / output | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | E00-S01-T01 | docs | R-001 | 2026-12-09 19:25:30 | 2026-12-09 19:27:32 | 2m 02s | DONE | `docs/product/PRODUCT-VISION.md`, `PRODUCT-ROADMAP.md`, `REQUIREMENTS.md` | Start = repo set-up time. REQUIREMENTS edited again at 19:33 (SES-06, TRD-01) to match the engine spec. |
+| 2 | E00-S01-T02 | docs | R-001 | 2026-12-09 19:27:32 | 2026-12-09 19:30:48 | 3m 16s | DONE | `docs/architecture/SYSTEM-ARCHITECTURE.md`, `SECURITY.md` | Includes cost model and ADR-001…011 |
+| 3 | E00-S01-T03 | docs | R-001 | 2026-12-09 19:30:48 | 2026-12-09 19:34:15 | 3m 27s | DONE | `docs/specs/MARKET-DATA-SPECIFICATION.md`, `BACKTESTING-ENGINE-SPECIFICATION.md`, `TESTING-STRATEGY.md` | Ran the timezone check on real data: jobs-report spike at 15:30 server time in 25/37 months, so NY+7h confirmed |
+| 4 | E00-S01-T04 | docs | R-001 | 2026-12-09 19:34:15 | 2026-12-09 19:38:00 | 3m 45s | DONE | `docs/lifecycle/LIFECYCLE-SUMMARY.md`, `PROJECT-SUMMARY.md`, `TASK-LOG.md` | 21 epics. Phase 1 fully tasked (145 tasks incl. E00). Phase 2/3 at story level. |
+| 5 | E00-S01-T05 | docs | R-001 | 2026-12-09 19:36:34 | 2026-12-09 19:37:23 | 0m 49s | DONE | `docs/AI-CONTEXT-MAP.md`, `CLAUDE.md`, `README.md` | Overlaps T04 (written between the lifecycle files) |
+| 6 | E00-S01-T06 | chore | R-001 | 2026-12-09 19:38:00 | 2026-12-09 19:39:00 | ~1m | DONE | Commit on `docs/initial-specs`, `.gitignore` | End time is approximate (the commit is created after this row is written). The commit hash is recorded in R-002 or in the next run. |
+| 7 | E00-S01-T07 | chore | R-001 | — | — | — | BLOCKED | — | Push needs owner access (ISS-002, E00-S02-T06) |
