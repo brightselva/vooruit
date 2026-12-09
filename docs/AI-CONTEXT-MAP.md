@@ -77,7 +77,7 @@ When asked to **"execute E07"**, **"execute E07-S02"** or **"execute E07-S02-T03
 
 ## 7. Key decisions (details in Architecture §10)
 
-Cloudflare over Vercel · own Google sign-in on Workers + D1 over Supabase (cost at 2M users) · local-first sessions · UTC integer-point quarterly VBAR partitions · presigned R2 links · M1 bid execution with worst-case intrabar · GA4 with consent and UUID · Drive `drive.file` + Picker (P2) · sandboxed iframe + Worker for user code (P3) · shadcn/ui + Motion · theme grey black / neon purple / ice white.
+Cloudflare over Vercel · own Google sign-in on Workers + D1 over Supabase (cost at 2M users) · local-first sessions · UTC integer-point quarterly VBAR partitions · two-stage data delivery (presigned R2 S3-endpoint links now, edge data Worker at go-live; presigned URLs get no CDN cache) · user-editable cost profile (fixed spread default, $3.50/lot/side example commission) · M1 bid execution with worst-case intrabar · GA4 with consent and UUID · Drive `drive.file` + Picker (P2) · sandboxed iframe + Worker for user code (P3) · shadcn/ui + Motion · theme grey black / neon purple / ice white.
 
 ## 8. Glossary
 

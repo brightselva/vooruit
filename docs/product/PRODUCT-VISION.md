@@ -21,7 +21,7 @@ That friction stops beginners and students before they learn anything.
 
 | Friction | Vooruit's answer |
 |---|---|
-| Historical data is hard to get | Ready-to-use, validated, documented datasets served from a CDN |
+| Historical data is hard to get | Ready-to-use, validated, documented datasets served from Cloudflare R2 and cached in the browser |
 | Backtesting software is complicated | One browser app, minimal onboarding |
 | Useful features sit behind subscriptions | Core charting, replay and backtesting stay free |
 | Charting, replay, journaling and analytics are fragmented | One integrated workflow |

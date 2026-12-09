@@ -13,6 +13,9 @@
 | ISS-003 | R-001 | Instrument end dates differ (19 Nov – 2 Dec 2026). Optional aligned re-export. | E02-S01-T06 | Open |
 | ISS-004 | R-001 | Metal contract sizes (XAUUSD 100 oz, XAGUSD 5,000 oz) to verify against Pepperstone specs | E02-S01-T05 | Open |
 | ISS-005 | R-002 | A GitHub token was shared in the chat, so it must be treated as exposed. Revoke it and create a new fine-grained token. The owner configures it locally with `gh auth login`. | E00-S02-T06 | Open |
+| ISS-007 | R-004 | Data delivery claimed CDN caching for private presigned R2 downloads. Presigned URLs only work on the S3 endpoint (no CDN), and a custom domain makes the bucket public. | Architecture §7.4, ADR-005/015, E04-S01-T03, E12-S03-T05 | Resolved in docs |
+| ISS-008 | R-004 | Engine: slippage sign was wrong for sell-side gap fills. Historical spread is mostly zero (per-bar minimum). Commission default was presented too broadly. Risk sizing ignored costs. | Engine §4.1, §4.2, §5.2, §5.3 · E07-S01-T02/T04 | Resolved in docs |
+| ISS-009 | R-004 | Timezone conversion relied on one evidence type | Data spec §3.1 · E02-S01-T07 (independent reference, release gate), E02-S01-T08 (broker statement) | Partly resolved: 5 checks pass, 2 to do |
 | ISS-006 | R-002 | Confirm slide direction M-07 (owner asked forward = left → right; the common convention is the opposite). Validate in the usability test. | E12-S03-T04 | Open |
 
 ## Configuration register (non-secret values only)
@@ -28,6 +31,32 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | Google OAuth Web client ID | — | E00-S02-T07 |
 | GA4 Measurement ID | — | E00-S02-T08 |
 | Live dataset version | — (planned `2026.12.1`) | E02-S02-T05 |
+
+---
+
+## R-004 — Spec corrections from review (E00-S01-T09)
+
+| | |
+|---|---|
+| Scope executed | E00-S01-T09 (owner review: 3 P0 issues) |
+| Start | 2026-12-09 20:16:43 IST |
+| End | 2026-12-09 20:21:06 IST |
+| Branch | `docs/spec-corrections` |
+| Outcome | ✅ Docs corrected. Data re-analysed. PR opened. |
+
+### What was done
+- **Data delivery (ISS-007):** confirmed the review is right. Defined two stages ([Architecture §7.4](../architecture/SYSTEM-ARCHITECTURE.md#74-data-delivery-path-private-data-vs-cdn-caching)): **A** (Phase 1) presigned URLs on the R2 S3 endpoint, private, no CDN, $0, no custom domain needed. **B** (go-live, ADR-015) a data Worker on `data.<domain>` that checks HMAC tokens and serves from the edge cache, with the bucket still private. Removed the CDN and edge-cache claims for the manifest. Bucket location hint APAC. Latency measurement task added.
+- **Engine (ISS-008):** slippage direction table for all 4 executions, applied to gap fills too. **Cost profile** with per-instrument defaults that the user can edit (spread, commission per lot, slippage). The fixed spread is the default because the data's spread is a per-minute minimum. Risk-% sizing now includes spread, slippage and both commissions. New golden tests E-19…E-21.
+- **Spread quality (measured on all bars):** zero-spread share EURUSD 90.7%, AUDUSD 86.6%, USDJPY 63.2%, USDCHF 57.2%, GBPUSD 55.7%, USDCAD 6.8%, NZDUSD/metals ≈ 0%. p95 per instrument used as the default fixed spread. The table with session breakdown is in the [data spec §1.3](../specs/MARKET-DATA-SPECIFICATION.md#13-spread-quality).
+- **Timezone (ISS-009):** added independent evidence. Weekly opens Mon 00:0x server time in 201/204 weeks. All 8 US DST switches land at 17:00 New York. All 24 FOMC spikes 2023–25 at 21:00–21:46 server time, **including 5 US/EU DST-mismatch weeks** (rules out an EU-DST server clock). 0 ordering violations after conversion. Broker statement and independent reference comparison are now tasks, and the reference is a release gate.
+
+### Decisions
+| # | Decision |
+|---|---|
+| D-16 | Phase 1 data delivery = presigned R2 S3-endpoint URLs (no CDN). Edge data Worker with HMAC tokens at go-live with a custom domain, or earlier if NFR-01 fails. |
+| D-17 | Commission per lot and spread are **user-editable with defaults**: commission $3.50/lot/side ("Raw-spread example"), spread = per-instrument p95 in fixed mode. Historical spread is optional and labelled optimistic. |
+| D-18 | Slippage is always adverse with an explicit direction per execution side. Risk-% sizing is cost-inclusive. |
+| D-19 | Timezone publishing requires 7 evidence checks. The independent-reference comparison is a release gate. |
 
 ---
 

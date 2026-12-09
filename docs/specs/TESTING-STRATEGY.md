@@ -45,7 +45,10 @@ Each scenario is a small hand-written bar series (`src/core/engine/__fixtures__/
 | E-12 | Modify SL invalid side | `SL_INVALID` |
 | E-13 | Hedged buy + sell | Both tracked. Margin = sum. |
 | E-14 | Finish with open positions | Closed with `sessionEnd` |
-| E-15 | Historical vs fixed spread + adjustment | Ask computed correctly in each mode |
+| E-15 | Cost profile: fixed spread (default) vs historical with floor; edits apply to new orders only | Ask computed correctly in each mode. Profile name becomes "Custom" after an edit. |
+| E-19 | Adverse slippage direction for all 4 executions (open buy/sell, close buy/sell) | Buy entry +, sell entry −, buy exit −, sell exit + |
+| E-20 | Gap through SL for a **sell** position | Fill at open + spread (ask), then + slippage |
+| E-21 | Risk-% sizing with spread, slippage and commission | Loss at the SL (no gap) ≤ requested risk; ≥ 99% of the budget used at 0.01 granularity |
 | E-16 | Analytics on a known ledger | Win rate, PF, expectancy, R, MDD match hand-computed values |
 | E-17 | Determinism | Same actions replayed twice → deep-equal snapshots |
 | E-18 | Restore from actions | Restored engine equals the original snapshot |
@@ -103,7 +106,12 @@ Browsers: Chromium on every PR. Chromium, Firefox and WebKit nightly and before 
 |---|---|
 | T-V-01…09 | Hard validation rules V-01…V-09 pass for all instruments |
 | T-TZ-1 | US jobs-report Fridays: modal max-tick-volume minute in EURUSD = 12:30 UTC during US DST, 13:30 UTC otherwise |
-| T-TZ-2 | Weekly first bar ≈ Sunday 22:00 UTC (winter) / 21:00 UTC (summer) |
+| T-TZ-2 | Weekly first bar ≈ Sunday 22:00 UTC (winter) / 21:00 UTC (summer). Last bar ≈ Friday 21:00 / 20:00 UTC. ≥ 98% of weeks. |
+| T-TZ-3 | First bar after each US DST switch lands at Sunday 21:0x (spring) / 22:0x (autumn) UTC |
+| T-TZ-4 | FOMC days: max tick-volume minute within 60 min after 14:00 New York (18:00–18:59 UTC in summer, 19:00–19:59 UTC in winter), including US/EU DST mismatch weeks |
+| T-TZ-5 | Strict UTC ordering after conversion across all files and DST switches |
+| T-TZ-REF | Release gate: sampled converted bars match an independent UTC-stamped reference (time within ±1 min, OHLC within the spread) |
+| T-SPREAD | Spread quality table (zero %, p50, p95, p99, max, missing, by session) recomputed and stored in the manifest |
 | T-COV | Manifest coverage equals the actual first/last bars. Partition bar counts sum to the total. |
 | T-SHA | Every uploaded object's sha256 matches the manifest (re-download check) |
 
