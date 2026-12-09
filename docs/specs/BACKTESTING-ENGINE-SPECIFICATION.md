@@ -1,0 +1,227 @@
+# Vooruit — Backtesting Engine Specification
+
+> Status: Approved baseline · Engine version 1.0.0 · 2026-12-09
+> Related: [MARKET-DATA-SPECIFICATION](MARKET-DATA-SPECIFICATION.md) · [REQUIREMENTS §2.6–2.9](../product/REQUIREMENTS.md#26-trading-simulation-trd) · [TESTING-STRATEGY](TESTING-STRATEGY.md)
+
+The engine (`src/core/engine`) is the single simulation core for **manual replay (P1)** and **automated strategies (P3)**. Everything a user sees in trades and analytics comes from these rules. The same rules are shown to users in the "Execution assumptions" panel (TRD-11).
+
+## 1. Principles
+
+1. **Deterministic:** same dataset version + engine version + config + action sequence = identical results (NFR-08).
+2. **No look-ahead:** the engine only knows bars up to the cursor.
+3. **Conservative when uncertain:** when M1 data cannot tell what happened inside a bar, assume the outcome worse for the trader.
+4. **Platform-owned:** balance, orders, fills, P/L and analytics are computed only by the engine. UI and strategies submit *intents*.
+5. **Pure TypeScript:** no React, DOM, network or clock. Time comes from bars only.
+
+## 2. Time model
+
+- The clock is the **M1 bar stream** of one instrument.
+- The **cursor** is the index of the last revealed M1 bar. "Now" means the **close** of the cursor bar.
+- `step(bar)` advances the cursor by exactly one M1 bar and runs, in order:
+  1. Fill queued orders (§5.1)
+  2. Evaluate SL/TP for open positions (§5.3)
+  3. Mark-to-market equity, margin check and stop-out (§6)
+  4. Emit events
+- Higher-timeframe stepping means stepping all its M1 bars in sequence. Nothing is skipped.
+
+## 3. Account model
+
+| Field | Definition |
+|---|---|
+| Currency | USD (P1 only) |
+| Balance | Initial balance + Σ realised net P/L (commissions included) |
+| Floating P/L | Σ unrealised P/L of open positions at "now" |
+| Equity | Balance + floating P/L |
+| Used margin | Σ position margins (§6) |
+| Free margin | Equity − used margin |
+| Margin level | Equity / used margin × 100% (∞ when no positions) |
+
+## 4. Prices, spread and costs
+
+| Item | Rule |
+|---|---|
+| Bid | Data price (MT5 bars are bid) |
+| Spread (points) | `historical`: bar's `sp` + adjustment · `fixed`: N + adjustment. Adjustment default 0. |
+| Ask | `bid + spread` for the same bar (all of O/H/L/C) |
+| Buy | Opens at **ask**, closes at **bid** |
+| Sell | Opens at **bid**, closes at **ask** |
+| Slippage | `slippagePts` applied **against** the trader on market fills and SL fills. Never on TP fills. |
+| Commission | `commissionPerLotPerSide` USD × lots, charged at open **and** at close. Default **3.50** (typical raw-spread account), editable, and can be 0. |
+| Swap / rollover | **Not modelled in P1** (documented limitation) |
+
+Why commission defaults to non-zero: the Pepperstone data shows median spreads of 0–2 points (a raw-spread account). With zero commission, beginners would see trading costs that are unrealistically low.
+
+## 5. Orders and fills
+
+### 5.1 Market orders
+
+| Context | Fill policy | Fill price |
+|---|---|---|
+| Manual replay (default `fillPolicy = "cursorClose"`) | Immediately at "now" | Cursor bar close (bid; ask = close + spread) ± slippage |
+| Market closed at cursor (next bar is after a `weekend`/`holiday`/`daily_break` gap) | Queued | Next bar **open** ± slippage |
+| Strategies (P3 default `fillPolicy = "nextOpen"`) | On the next `step` | Next bar **open** ± slippage |
+
+`cursorClose` uses the last known price, so it is never look-ahead. `nextOpen` is stricter, because a strategy decides on the close of a bar and so cannot trade at that same price.
+
+### 5.2 Validation on submit
+
+Rejections come with a reason code:
+
+| Code | Rule |
+|---|---|
+| `VOLUME_INVALID` | lots < 0.01, or not a multiple of 0.01 |
+| `SL_INVALID` | Buy SL ≥ current bid · Sell SL ≤ current ask |
+| `TP_INVALID` | Buy TP ≤ current bid · Sell TP ≥ current ask |
+| `NO_MARGIN` | Free margin after the order < 0 |
+| `MARKET_CLOSED_NO_DATA` | Cursor is at the end of the data range |
+| `RISK_NEEDS_SL` | Risk-% sizing without an SL |
+
+**Risk-% sizing:** `lots = floor((balance × risk%) / (|entry − SL| in points × valuePerPointPerLot) / 0.01) × 0.01`. If the result is < 0.01, reject with `VOLUME_INVALID`.
+
+### 5.3 Stop-loss and take-profit
+
+Evaluated on every M1 bar **after** the fill:
+- With `cursorClose`: from the next bar.
+- With `nextOpen`: including the fill bar, after the open.
+
+| Position | SL triggers when | TP triggers when |
+|---|---|---|
+| Buy (closes at bid) | bar **low (bid)** ≤ SL | bar **high (bid)** ≥ TP |
+| Sell (closes at ask) | bar **high + spread** ≥ SL | bar **low + spread** ≤ TP |
+
+| Situation | Rule |
+|---|---|
+| SL and TP both reachable in the same bar | **SL wins** (worst case) |
+| Bar **opens beyond SL** (gap) | Fill at **bar open** (worse than SL) − slippage |
+| Bar opens beyond TP (favourable gap) | Fill at **TP price** (conservative; no positive slippage) |
+| Otherwise | Fill at SL or TP price exactly (SL also gets slippage) |
+
+### 5.4 Modify and close
+
+- SL/TP modification uses the validation in §5.2 against "now" and takes effect from the next bar.
+- Manual close: buy at cursor bid close, sell at cursor ask close, ± slippage. Reason `manual`.
+- Close reasons: `manual`, `sl`, `tp`, `stopout`, `sessionEnd` (open positions are closed at the last bar when the session is finished).
+
+### 5.5 Not supported in P1
+
+Pending limit/stop orders, partial close, trailing stop, OCO (P2: TRD-12). Partial fills, requotes and liquidity limits are not modelled (unlimited liquidity at the modelled price).
+
+## 6. Margin and stop-out
+
+| Item | Rule |
+|---|---|
+| Notional (USD) | Quote = USD (EURUSD, GBPUSD, AUDUSD, NZDUSD, XAUUSD, XAGUSD): `lots × contractSize × price` · Base = USD (USDJPY, USDCAD, USDCHF): `lots × contractSize` |
+| Margin | `notional / leverage`, fixed at open price |
+| Margin check | At submit (TRD-09) |
+| Stop-out | After each step, if margin level < **50%**: close the position with the largest loss at the current price (reason `stopout`), recompute, repeat (TRD-10) |
+
+## 7. P/L and currency conversion
+
+- Gross P/L in quote currency = `(exit − entry) × direction × lots × contractSize` (direction +1 buy, −1 sell).
+- Conversion to USD:
+  - Quote = USD: as is.
+  - Quote = JPY/CAD/CHF (pair is USDxxx): **divide by the pair's own price at the time** (exit bid for realised P/L, current mid for floating). No extra dataset needed.
+- Net P/L = gross USD − open commission − close commission.
+- Money is rounded to **cents** (round half away from zero) when a trade is realised. Floating values are unrounded internally and shown to 2 decimals.
+- Values are computed with integer points and IEEE doubles in a fixed operation order, which makes results deterministic across browsers.
+
+## 8. Analytics definitions
+
+`src/core/analytics`, computed from the trade ledger and equity series:
+
+| Metric | Definition |
+|---|---|
+| Net P/L | Σ net P/L of closed trades. Return % = Net P/L / initial balance. |
+| Total / winning / losing | Count of closed trades / net > 0 / net < 0 (net = 0 is breakeven) |
+| Win rate | winning / total |
+| Average win / loss | Mean net of winners / mean net of losers (losses shown as negative) |
+| Largest win / loss | Max / min net |
+| Profit factor | Σ winners / |Σ losers|. Shown as "—" if there are no losers. |
+| Expectancy | Net P/L / total trades |
+| Planned R:R | `|TP − entry| / |entry − SL|` at entry. Mean over trades with both set. |
+| Realised R | Net P/L ÷ initial risk in USD (`|entry − initialSL|` → USD, + commissions). Mean over trades with an initial SL. |
+| Max drawdown | Largest peak-to-trough fall of **equity**, sampled at every M1 bar close and every fill: USD and % of the peak, with peak/trough dates. *Intrabar extremes are not included (documented).* |
+| Equity / balance curves | Full series kept in the session. Display is downsampled to ≤ 5,000 points with LTTB (keeps extremes). |
+| P3 additions | Trade distribution (histogram of R), Sharpe and Sortino on daily equity returns (annualised √252, risk-free = 0), exposure time %. |
+
+## 9. Session file format (JSON, schema 1.0)
+
+Extension `.vooruit.json`. Zod schema in `src/core/schema/session-file.ts`. Any breaking change bumps the major version.
+
+```json
+{
+  "schemaVersion": "1.0",
+  "app": { "name": "vooruit", "appVersion": "0.1.0", "engineVersion": "1.0.0" },
+  "session": {
+    "id": "0193b0c2-…", "name": "XAUUSD London breakout practice",
+    "createdAt": "2027-01-14T10:00:00Z", "updatedAt": "2027-01-14T11:30:00Z",
+    "status": "active | finished", "cursorTime": "2024-03-12T08:15:00Z", "timeframe": "M15"
+  },
+  "instrument": {
+    "symbol": "XAUUSD", "category": "metals", "digits": 2, "point": 0.01,
+    "contractSize": 100, "quoteCcy": "USD", "datasetVersion": "2026.12.1"
+  },
+  "range": { "from": "2024-01-01T00:00:00Z", "to": "2024-06-30T23:59:00Z" },
+  "accountConfiguration": {
+    "currency": "USD", "initialBalance": 10000, "leverage": 100,
+    "spreadMode": "historical", "fixedSpreadPts": null, "spreadAdjustmentPts": 0,
+    "commissionPerLotPerSide": 3.5, "slippagePts": 0,
+    "sizing": { "mode": "fixedLots", "value": 0.1 },
+    "stopOutLevelPct": 50, "fillPolicy": "cursorClose"
+  },
+  "actions": [
+    { "seq": 1, "time": "2024-03-12T08:15:00Z", "type": "open",
+      "payload": { "side": "buy", "lots": 0.1, "sl": 2150.0, "tp": 2190.0 } }
+  ],
+  "trades": [
+    { "id": "t1", "side": "buy", "lots": 0.1,
+      "openTime": "…", "openPrice": 2161.35, "initialSl": 2150.0, "sl": 2150.0, "tp": 2190.0,
+      "closeTime": "…", "closePrice": 2150.0, "closeReason": "sl",
+      "commission": 0.7, "grossPnl": -113.5, "netPnl": -114.2, "rMultiple": -1.0 }
+  ],
+  "openPositions": [],
+  "analytics": { "netPnl": -114.2, "totalTrades": 1, "winRate": 0, "maxDrawdownUsd": 114.2 },
+  "drawings": [ { "type": "hline", "price": 2150.0, "color": "#e5484d" } ],
+  "metadata": { "exportedAt": "2027-01-14T11:31:00Z", "notes": "" }
+}
+```
+
+Rules:
+- `actions` is the source of truth. `trades` and `analytics` are derived snapshots used for viewing without replay (EXP-03). Import recomputes analytics from `trades` and warns on mismatch.
+- No PII. The user id and email are never stored in the file.
+- Prices are decimal numbers rounded to `digits`. Times are ISO-8601 UTC.
+
+## 10. Engine API (TypeScript sketch)
+
+```ts
+interface EngineConfig { instrument: InstrumentMeta; account: AccountConfiguration; }
+interface OrderIntent { side: 'buy' | 'sell'; lots?: number; riskPct?: number; sl?: number; tp?: number; tag?: string; }
+
+interface Engine {
+  readonly version: '1.0.0';
+  step(bar: Bar): EngineEvent[];                      // advance one M1 bar
+  submit(intent: OrderIntent): Result<PositionId, RejectCode>;
+  modify(id: PositionId, sl?: number | null, tp?: number | null): Result<void, RejectCode>;
+  close(id: PositionId): Result<void, RejectCode>;
+  finish(): EngineEvent[];                            // close all at last bar (sessionEnd)
+  snapshot(): EngineSnapshot;                         // account, positions, ledger, equity series
+}
+// Restore = new engine + replay of actions with the same bars (deterministic).
+```
+
+**P3 Strategy API preview** (defined in E19): `onInit(params)`, `onBar(ctx: {bars, indicators, position, account})`, returning `OrderIntent[] | CloseIntent[]`. Strategies cannot touch balances or ledgers.
+
+## 11. Known limitations (shown to users)
+
+1. No tick data: M1 OHLC only. Intrabar order is unknown, so the worst case is assumed.
+2. Ask prices are reconstructed as bid + the bar's reported spread.
+3. No swaps or rollover, no partial fills, no requotes, unlimited liquidity.
+4. Drawdown uses bar-close equity, not intrabar extremes.
+5. Historical results do not predict future performance. Overfitting and look-ahead bias are real risks (Help page FDB-03).
+
+## 12. Versioning
+
+`engineVersion` is semver:
+- **Patch:** fix with no numeric change.
+- **Minor:** new feature with existing results unchanged.
+- **Major:** any change that can alter results of existing sessions. Old sessions show "computed with engine x.y" and stay read-only if they can't be reproduced.
