@@ -16,3 +16,6 @@
 | 5 | E00-S01-T05 | docs | R-001 | 2026-12-09 19:36:34 | 2026-12-09 19:37:23 | 0m 49s | DONE | `docs/AI-CONTEXT-MAP.md`, `CLAUDE.md`, `README.md` | Overlaps T04 (written between the lifecycle files) |
 | 6 | E00-S01-T06 | chore | R-001 | 2026-12-09 19:38:00 | 2026-12-09 19:39:00 | ~1m | DONE | Commit on `docs/initial-specs`, `.gitignore` | End time is approximate (the commit is created after this row is written). The commit hash is recorded in R-002 or in the next run. |
 | 7 | E00-S01-T07 | chore | R-001 | — | — | — | BLOCKED | — | Push needs owner access (ISS-002, E00-S02-T06) |
+| 8 | E00-S01-T06 | chore | R-001 | — | — | — | DONE | Commit `2d96435` | Correction to row 6: records the commit hash |
+| 9 | E00-S01-T08 | docs | R-002 | 2026-12-09 19:59:08 | 2026-12-09 20:02:00 | ~2m 52s | DONE | `docs/specs/UI-DESIGN-SYSTEM.md`, `ENGINEERING-STANDARDS.md`; edits to REQUIREMENTS, SYSTEM-ARCHITECTURE, LIFECYCLE-SUMMARY, PRODUCT-ROADMAP, AI-CONTEXT-MAP, README | Added E01-S04 (9 tasks). Phase 1 total now 155 tasks incl. E00. |
+| 10 | E00-S01-T07 | chore | R-002 | — | — | — | BLOCKED | — | Token shared in chat was not used (ISS-005). Waiting for the owner's local `gh auth login`. |

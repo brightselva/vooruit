@@ -12,6 +12,8 @@
 | ISS-002 | R-001 | No push access to `brightselva/vooruit` for the local GitHub account (`BrightSelvaKumaran`, read-only) | E00-S02-T06, E00-S01-T07 | Open |
 | ISS-003 | R-001 | Instrument end dates differ (19 Nov – 2 Dec 2026). Optional aligned re-export. | E02-S01-T06 | Open |
 | ISS-004 | R-001 | Metal contract sizes (XAUUSD 100 oz, XAGUSD 5,000 oz) to verify against Pepperstone specs | E02-S01-T05 | Open |
+| ISS-005 | R-002 | A GitHub token was shared in the chat, so it must be treated as exposed. Revoke it and create a new fine-grained token. The owner configures it locally with `gh auth login`. | E00-S02-T06 | Open |
+| ISS-006 | R-002 | Confirm slide direction M-07 (owner asked forward = left → right; the common convention is the opposite). Validate in the usability test. | E12-S03-T04 | Open |
 
 ## Configuration register (non-secret values only)
 
@@ -26,6 +28,32 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | Google OAuth Web client ID | — | E00-S02-T07 |
 | GA4 Measurement ID | — | E00-S02-T08 |
 | Live dataset version | — (planned `2026.12.1`) | E02-S02-T05 |
+
+---
+
+## R-002 — UI design system, motion and engineering standards (E00-S01-T08)
+
+| | |
+|---|---|
+| Scope executed | E00-S01-T08 |
+| Start | 2026-12-09 19:59:08 IST |
+| End | 2026-12-09 20:02 IST |
+| Branch | `docs/initial-specs` (on top of `2d96435`, the R-001 commit) |
+| Outcome | ✅ Docs added and committed locally. Push still blocked (ISS-002, ISS-005). |
+
+### What was done
+- New [UI-DESIGN-SYSTEM](../specs/UI-DESIGN-SYSTEM.md): shadcn/ui + Radix + Tailwind v4, theme tokens, the 12 motion patterns M-01…M-12 with implementation and performance guardrails, layout.
+- New [ENGINEERING-STANDARDS](../specs/ENGINEERING-STANDARDS.md): no-boilerplate policy, TypeScript/React rules, naming, CI gates, dependencies, git and review.
+- REQUIREMENTS §2.11 UX-01…UX-14. Architecture components + ADR-012…014. New story **E01-S04** (9 tasks). Motion patterns linked into the E04, E05, E06, E08, E09 and E10 tasks. AI-CONTEXT-MAP and README updated.
+
+### Decisions
+| # | Decision |
+|---|---|
+| D-11 | Use **shadcn/ui** components (owned and restyled) instead of building components from scratch |
+| D-12 | Theme **option 4: grey black (dominant) · neon purple (accent) · ice white (text)**. Chosen because red-accent palettes would clash with red = sell/loss in a trading UI. |
+| D-13 | Motion stack: Motion (LazyMotion), NumberFlow, dnd-kit, Sonner, TanStack Table + Virtual |
+| D-14 | All 12 requested animation patterns are required (UX-01…14). Motion never touches the chart canvas, and count-ups pause during fast replay. |
+| D-15 | Pushing uses credentials the owner configures locally. The assistant does not enter tokens. |
 
 ---
 

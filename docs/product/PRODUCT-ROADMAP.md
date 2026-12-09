@@ -43,7 +43,7 @@ This file holds **plans and release criteria**. Live delivery status lives only 
 
 | Week | Dates | Focus (epics) |
 |---|---|---|
-| 1 | 10 – 16 Dec | E01 Tooling & deploy · E02 Data pipeline · E00-S02 account setup (owner) |
+| 1 | 10 – 16 Dec | E01 Tooling, deploy & design system · E02 Data pipeline · E00-S02 account setup (owner) |
 | 2 | 17 – 23 Dec | E03 Login · E04 Data delivery · E05 Charting |
 | 3 | 24 – 30 Dec | E06 Replay · E07 Simulation engine |
 | 4 | 31 Dec – 6 Jan | E08 Trading UI · E09 Analytics · E10 Sessions & JSON |
