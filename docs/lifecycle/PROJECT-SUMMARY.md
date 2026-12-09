@@ -9,7 +9,7 @@
 | ID | Raised | Item | Linked task | State |
 |---|---|---|---|---|
 | ISS-001 | R-001 | Pepperstone redistribution rights unconfirmed (launch blocker LB-1) | E00-S03-T01 | Open |
-| ISS-002 | R-001 | No push access to `brightselva/vooruit` for the local GitHub account (`BrightSelvaKumaran`, read-only) | E00-S02-T06, E00-S01-T07 | Open |
+| ISS-002 | R-001 | No push access to `brightselva/vooruit` for the local GitHub account (`BrightSelvaKumaran`, read-only) | E00-S02-T06, E00-S01-T07 | Closed in R-003 (owner signed in as `brightselva` via `gh auth login`) |
 | ISS-003 | R-001 | Instrument end dates differ (19 Nov – 2 Dec 2026). Optional aligned re-export. | E02-S01-T06 | Open |
 | ISS-004 | R-001 | Metal contract sizes (XAUUSD 100 oz, XAGUSD 5,000 oz) to verify against Pepperstone specs | E02-S01-T05 | Open |
 | ISS-005 | R-002 | A GitHub token was shared in the chat, so it must be treated as exposed. Revoke it and create a new fine-grained token. The owner configures it locally with `gh auth login`. | E00-S02-T06 | Open |
@@ -28,6 +28,20 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | Google OAuth Web client ID | — | E00-S02-T07 |
 | GA4 Measurement ID | — | E00-S02-T08 |
 | Live dataset version | — (planned `2026.12.1`) | E02-S02-T05 |
+
+---
+
+## R-003 — Push and pull request (E00-S01-T07)
+
+| | |
+|---|---|
+| Scope executed | E00-S01-T07. Owner completed E00-S02-T06. |
+| Start | 2026-12-09 20:02:21 IST |
+| End | 2026-12-09 20:05:35 IST |
+| Outcome | ✅ Branch `docs/initial-specs` pushed. [PR #1](https://github.com/brightselva/vooruit/pull/1) opened into `main`. |
+
+- The first push attempt failed with a 403 (only the read-only account was signed in). The owner then ran `gh auth login` and `gh auth setup-git` as `brightselva` (ADMIN on the repo).
+- ISS-005 stays open until the owner confirms the token shared in chat is revoked.
 
 ---
 

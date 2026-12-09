@@ -55,7 +55,7 @@ E00-S03 (licence, LB-1) ──────────────────�
 
 | Epic | Title | Phase | Window | Status | Tasks done |
 |---|---|---|---|---|---|
-| E00 | Project foundation, accounts and licence | 0 | 9 – 16 Dec | IN PROGRESS | 7 / 19 |
+| E00 | Project foundation, accounts and licence | 0 | 9 – 16 Dec | IN PROGRESS | 9 / 19 |
 | E01 | Tooling, skeleton, deploy and design system | 1 | Wk 1–2 | TODO | 0 / 22 |
 | E02 | Market data pipeline | 1 | Wk 1 | TODO | 0 / 14 |
 | E03 | Authentication (Google + Workers + D1) | 1 | Wk 2 | TODO | 0 / 16 |
@@ -85,7 +85,7 @@ Phase 2 and 3 stories are split into tasks in the last week of the previous phas
 
 ### E00 — Project foundation, accounts and licence · `IN PROGRESS`
 
-#### E00-S01 — Documentation baseline · `IN PROGRESS`
+#### E00-S01 — Documentation baseline · `DONE`
 *As the team, we want agreed product, architecture and process docs, so that development (human or AI) starts from one shared reference.*
 **Acceptance:** all docs in `docs/` exist and link to each other. AI-CONTEXT-MAP routes to every doc. Decisions from 9 Dec 2026 are recorded.
 
@@ -97,10 +97,10 @@ Phase 2 and 3 stories are split into tasks in the last week of the previous phas
 | E00-S01-T04 | Write lifecycle files (this file, PROJECT-SUMMARY, TASK-LOG) | docs | DONE |
 | E00-S01-T05 | Write AI-CONTEXT-MAP, CLAUDE.md, README | docs | DONE |
 | E00-S01-T06 | Commit docs on branch `docs/initial-specs` | chore | DONE |
-| E00-S01-T07 | Push branch and open PR to `main` (needs E00-S02-T06) | chore | BLOCKED (no push access yet) |
+| E00-S01-T07 | Push branch and open PR to `main` ([PR #1](https://github.com/brightselva/vooruit/pull/1)) | chore | DONE |
 | E00-S01-T08 | Add UI design system + motion spec and engineering standards; wire UX requirements and E01-S04 | docs | DONE |
 
-#### E00-S02 — Accounts and access 👤 · `TODO`
+#### E00-S02 — Accounts and access 👤 · `IN PROGRESS`
 *As the owner, I set up the accounts so that the app can be built and deployed at $0.*
 **Acceptance:** every item below exists. Non-secret IDs are recorded in PROJECT-SUMMARY §Config. Secrets are only in Cloudflare or local env files.
 
@@ -111,7 +111,7 @@ Phase 2 and 3 stories are split into tasks in the last week of the previous phas
 | E00-S02-T03 | 👤 Create R2 API tokens: app (read-only, bucket-scoped) → Pages secrets; pipeline (read/write) → local `tools/data-pipeline/.env` | owner | TODO |
 | E00-S02-T04 | 👤 Create D1 databases `vooruit-db` and `vooruit-db-preview`. Share their IDs. | owner | TODO |
 | E00-S02-T05 | 👤 Create Pages project `vooruit` linked to GitHub `brightselva/vooruit` (prod branch `main`) | owner | TODO |
-| E00-S02-T06 | 👤 GitHub push access: add `BrightSelvaKumaran` as collaborator **or** `gh auth login` with a fine-grained PAT (vooruit only, Contents R/W, ≤ 90 days) | owner | TODO |
+| E00-S02-T06 | 👤 GitHub push access: add `BrightSelvaKumaran` as collaborator **or** `gh auth login` with a fine-grained PAT (vooruit only, Contents R/W, ≤ 90 days) | owner | DONE |
 | E00-S02-T07 | 👤 Google Cloud project + OAuth **Web client ID** (origins: localhost:5173, localhost:8788, preview alias, prod). Consent screen with email/profile only. | owner | TODO |
 | E00-S02-T08 | 👤 Create GA4 property + web stream. Share the **Measurement ID**. | owner | TODO |
 | E00-S02-T09 | 👤 Generate `SESSION_SECRET` (≥ 32 random bytes) and set it as a Pages secret (prod + preview) | owner | TODO |

@@ -19,3 +19,5 @@
 | 8 | E00-S01-T06 | chore | R-001 | — | — | — | DONE | Commit `2d96435` | Correction to row 6: records the commit hash |
 | 9 | E00-S01-T08 | docs | R-002 | 2026-12-09 19:59:08 | 2026-12-09 20:02:00 | ~2m 52s | DONE | `docs/specs/UI-DESIGN-SYSTEM.md`, `ENGINEERING-STANDARDS.md`; edits to REQUIREMENTS, SYSTEM-ARCHITECTURE, LIFECYCLE-SUMMARY, PRODUCT-ROADMAP, AI-CONTEXT-MAP, README | Added E01-S04 (9 tasks). Phase 1 total now 155 tasks incl. E00. |
 | 10 | E00-S01-T07 | chore | R-002 | — | — | — | BLOCKED | — | Token shared in chat was not used (ISS-005). Waiting for the owner's local `gh auth login`. |
+| 11 | E00-S02-T06 | owner | R-003 | — | 2026-12-09 20:05:07 | — | DONE | — | Owner signed in as `brightselva` with `gh auth login` + `gh auth setup-git`. Repo permission ADMIN. |
+| 12 | E00-S01-T07 | chore | R-003 | 2026-12-09 20:02:21 | 2026-12-09 20:05:35 | — | DONE | [PR #1](https://github.com/brightselva/vooruit/pull/1) | First attempt 403. Pushed after the owner's login. |
