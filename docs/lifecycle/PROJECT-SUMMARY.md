@@ -38,7 +38,7 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | Scope executed | E00-S01-T07. Owner completed E00-S02-T06. |
 | Start | 2026-12-09 20:02:21 IST |
 | End | 2026-12-09 20:05:35 IST |
-| Outcome | ✅ Branch `docs/initial-specs` pushed. [PR #1](https://github.com/brightselva/vooruit/pull/1) opened into `main`. |
+| Outcome | ✅ Branch `docs/initial-specs` pushed. [PR #1](https://github.com/brightselva/vooruit/pull/1) opened and **merged into `main`** at 2026-12-09 20:06:20 IST (merge commit `fe4316e`), on the owner's instruction. |
 
 - The first push attempt failed with a 403 (only the read-only account was signed in). The owner then ran `gh auth login` and `gh auth setup-git` as `brightselva` (ADMIN on the repo).
 - ISS-005 stays open until the owner confirms the token shared in chat is revoked.
