@@ -41,7 +41,30 @@ Quality results (all 18 files): **0 OHLC violations, 0 duplicate or out-of-order
 
 Notes:
 - The end dates differ by instrument. The manifest publishes **each instrument's real coverage**. Optional before launch: re-export so all instruments end on the same date (task E02-S01-T06).
-- Median spreads of 0–2 points suggest a raw-spread (commission) account. The session defaults ([engine spec §4](BACKTESTING-ENGINE-SPECIFICATION.md#4-prices-spread-and-costs)) show users this.
+- Spreads are mostly 0–2 points, which points to a raw-spread (commission) account. The `SPREAD` column needs care: see §1.3.
+
+### 1.3 Spread quality
+
+Measured 2026-12-09 over every bar (2023 → 2026). Session buckets use server hours: Asia 00–09, London 09–15, London/NY overlap 15–19, late NY 19–24.
+
+| Symbol | Zero-spread bars | p50 | p95 | p99 | Max | Missing | Asia: zero % / p50 / p95 | London | Overlap | Late NY |
+|---|---|---|---|---|---|---|---|---|---|---|
+| EURUSD | **90.7%** | 0 | 2 | 43 | 200 | 0 | 81% / 0 / 30 | 98% / 0 / 0 | 98% / 0 / 0 | 94% / 0 / 1 |
+| GBPUSD | 55.7% | 0 | 7 | 89 | 360 | 0 | 31% / 1 / 61 | 71% / 0 / 2 | 82% / 0 / 2 | 60% / 0 / 4 |
+| USDJPY | 63.2% | 0 | 5 | 71 | 210 | 0 | 49% / 1 / 48 | 72% / 0 / 2 | 79% / 0 / 2 | 67% / 0 / 3 |
+| AUDUSD | 86.6% | 0 | 3 | 48 | 250 | 0 | 78% / 0 / 29 | 94% / 0 / 1 | 96% / 0 / 0 | 87% / 0 / 1 |
+| USDCHF | 57.2% | 0 | 8 | 117 | 351 | 0 | 39% / 1 / 83 | 69% / 0 / 3 | 78% / 0 / 2 | 59% / 0 / 4 |
+| USDCAD | 6.8% | 1 | 8 | 65 | 210 | 0 | 5% / 2 / 47 | 8% / 1 / 3 | 9% / 1 / 3 | 8% / 1 / 4 |
+| NZDUSD | 0.0% | 2 | 6 | 63 | 201 | 0 | 0% / 2 / 40 | 0% / 2 / 3 | 0% / 2 / 3 | 0% / 2 / 4 |
+| XAUUSD | 0.1% | 11 | 21 | 27 | 200 | 0 | 0% / 13 / 24 | 0% / 11 / 17 | 0% / 10 / 16 | 0% / 11 / 20 |
+| XAGUSD | 0.1% | 18 | 47 | 62 | 498 | 0 | 0% / 19 / 54 | 0% / 17 / 45 | 0% / 17 / 42 | 0% / 17 / 45 |
+
+What this tells us:
+- **The column behaves like the minimum spread seen in each minute, not the average.** 90.7% zeros on EURUSD is not a realistic cost to trade at.
+- Spreads widen sharply around the Asia session and the daily rollover (high p95/p99 there). The maxima come from rollover and illiquid minutes.
+- There are no missing values, so the column is complete but optimistic.
+
+Decision: the engine **defaults to a fixed, user-editable spread per instrument**, set to the overall p95 above (EURUSD 2, GBPUSD 7, USDJPY 5, AUDUSD 3, USDCHF 8, USDCAD 8, NZDUSD 6, XAUUSD 21, XAGUSD 47 points). Historical mode is optional and labelled optimistic ([engine spec §4.1](BACKTESTING-ENGINE-SPECIFICATION.md#41-cost-profile-user-editable)). The pipeline recomputes this table for every dataset version and stores it in the quality report and manifest (`spreadStats`).
 
 ### 1.2 Instrument metadata
 
@@ -85,7 +108,21 @@ equivalently: offset = isNewYorkDST(instant) ? 3h : 2h;  utc = serverTime − of
 
 DST switches happen on Sundays (US: 2nd Sunday of March, 1st Sunday of November, 02:00 local). The market is closed then, so no bar is ambiguous.
 
-**Verification (done 2026-12-09):** the highest tick-volume minute on US jobs-report Fridays (08:30 New York) in EURUSD 2023–2025 is **15:30 server time in 25 of 37 months**. Most others are months where the report was not on the first Friday. A fixed +2h or +3h offset would have split the spike between 15:30 and 16:30. Pipeline test **T-TZ-1** keeps this check automated.
+### 3.1 Evidence
+
+The conversion is a publishing decision, so it rests on several **independent** kinds of evidence. Status on 2026-12-09:
+
+| # | Check | Method | Result |
+|---|---|---|---|
+| 1 | Broker's documented convention | Pepperstone's published MT5 server-time statement, captured with URL and date in the quality report | ⏳ **To do** (E02-S01-T08) |
+| 2 | Weekly open and close | First bar after each weekend and last bar before it (EURUSD 2023–2026) | ✅ 201/204 weeks open **Mon 00:0x** server time, 200/204 close **Fri 23:5x**. That is 17:00 New York, the forex week boundary, in **every** season. |
+| 3 | US DST transition dates | First bar after each US switch (Mar/Nov 2023–2026, 8 switches) converted to UTC | ✅ Sun 21:0x UTC after spring switches, Sun 22:0x UTC after autumn switches, as expected for 17:00 New York |
+| 4 | US-vs-EU DST mismatch weeks | FOMC decisions (14:00 New York) and press conferences (14:30), 24 meetings 2023–2025, including 5 in the 2–3 weeks when US and EU clocks differ | ✅ All 24 tick-volume spikes fall at **21:00–21:46 server time**. An EU-DST (EET) server clock would show 20:xx in those 5 weeks. None do. |
+| 5 | Scheduled US data | US jobs report (08:30 New York) | ✅ Max tick-volume minute at **15:30 server time** in 25/37 months. Most others are months where the report was not on the first Friday. |
+| 6 | Ordering after conversion | Convert all EURUSD bars with `America/New_York + 7h`, then check strict ordering | ✅ **0** ordering violations, including across all DST switches |
+| 7 | Independent reference | Compare a sample of converted bars (e.g. 20 timestamps across seasons, including DST weeks) against an independent UTC-stamped source for the same instrument | ⏳ **To do** (E02-S01-T07). Publishing is blocked until this passes. |
+
+Checks 2–6 run automatically in the pipeline as tests **T-TZ-1…T-TZ-5** ([testing strategy §8](TESTING-STRATEGY.md#8-data-release-tests-owners-machine-real-data)), on every dataset version. Checks 1 and 7 are release gates recorded in the quality report.
 
 Consequences:
 - All stored times are **UTC unix seconds**.
@@ -197,7 +234,8 @@ Possible future optimisation (VBAR v2): delta-encode `t` and prices. Only do thi
       "minLot": 0.01, "lotStep": 0.01,
       "coverage": { "from": "2023-01-04T22:00:00Z", "to": "2026-12-02T21:58:00Z" },
       "bars": 1455626,
-      "spreadMedianPts": 0,
+      "spreadStats": { "zeroPct": 90.7, "p50": 0, "p95": 2, "p99": 43, "max": 200 },
+      "defaultSpreadPts": 2,
       "partitions": [
         { "id": "forex/EURUSD/M1/2023-Q1", "from": "…", "to": "…", "bars": 0,
           "bytes": 0, "sha256": "…", "partial": false }

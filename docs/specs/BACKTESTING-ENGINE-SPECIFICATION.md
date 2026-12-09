@@ -41,15 +41,46 @@ The engine (`src/core/engine`) is the single simulation core for **manual replay
 | Item | Rule |
 |---|---|
 | Bid | Data price (MT5 bars are bid) |
-| Spread (points) | `historical`: bar's `sp` + adjustment · `fixed`: N + adjustment. Adjustment default 0. |
+| Spread (points) | From the session's **cost profile** (§4.1): `fixed` = `spreadPts` (default) · `historical` = `max(bar.sp, spreadPts floor)` |
 | Ask | `bid + spread` for the same bar (all of O/H/L/C) |
 | Buy | Opens at **ask**, closes at **bid** |
 | Sell | Opens at **bid**, closes at **ask** |
-| Slippage | `slippagePts` applied **against** the trader on market fills and SL fills. Never on TP fills. |
-| Commission | `commissionPerLotPerSide` USD × lots, charged at open **and** at close. Default **3.50** (typical raw-spread account), editable, and can be 0. |
+| Slippage | `slippagePts` from the cost profile, always **adverse**, with the direction set by §4.2. Applied to market fills (open and close), SL fills, stop-outs and gap fills. Never applied to TP fills. |
+| Commission | `commissionPerLotPerSide` USD × lots from the cost profile, charged at open **and** at close |
 | Swap / rollover | **Not modelled in P1** (documented limitation) |
 
-Why commission defaults to non-zero: the Pepperstone data shows median spreads of 0–2 points (a raw-spread account). With zero commission, beginners would see trading costs that are unrealistically low.
+### 4.1 Cost profile (user-editable)
+
+Every session has a **cost profile**. Vooruit fills in defaults per instrument, and the user can **edit every value**: in the new-session wizard, and during a session (changes apply to new orders only and are recorded in the action log). Users can save their own defaults per instrument in Settings (SES-13, S).
+
+| Field | Default | Notes |
+|---|---|---|
+| `name` | `"Raw-spread example"` | Shown on the order panel, results page and in exports. It becomes `"Custom"` once any value is edited. |
+| `spreadMode` | `fixed` | `fixed` or `historical` |
+| `spreadPts` | Per-instrument default (table below) | Fixed spread in `fixed` mode. Minimum (floor) in `historical` mode. |
+| `commissionPerLotPerSide` | **3.50 USD** | An **editable example** of a raw-spread account cost. Not a quote for any broker, instrument or account type. Can be set to 0 (spread-only accounts). |
+| `slippagePts` | 0 | Adverse slippage per fill (§4.2) |
+
+**Default spreads** (points) are the conservative 95th percentile of the Phase 1 dataset ([data spec §1.3](MARKET-DATA-SPECIFICATION.md#13-spread-quality)):
+
+| EURUSD | GBPUSD | USDJPY | AUDUSD | USDCHF | USDCAD | NZDUSD | XAUUSD | XAGUSD |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 7 | 5 | 3 | 8 | 8 | 6 | 21 | 47 |
+
+**Why `fixed` is the default:** the data's `SPREAD` column behaves like the **minimum spread within each minute**. For example, EURUSD shows 0 in 90.7% of bars. Using it directly would make costs look too low. `historical` mode stays available as an option, labelled *"Historical (per-bar minimum; optimistic)"*, with `spreadPts` as a floor.
+
+### 4.2 Slippage direction
+
+Slippage is always adverse, so its sign depends on the side of the execution:
+
+| Execution | Price used before slippage | Adverse slippage |
+|---|---|---|
+| Open buy | ask | **increase** entry price (+ `slippagePts`) |
+| Open sell | bid | **decrease** entry price (− `slippagePts`) |
+| Close buy position (sell to close) | bid | **decrease** exit price (− `slippagePts`) |
+| Close sell position (buy to close) | ask | **increase** exit price (+ `slippagePts`) |
+
+These rules apply to every fill type: market, queued, SL, stop-out, session-end and gap fills.
 
 ## 5. Orders and fills
 
@@ -57,9 +88,9 @@ Why commission defaults to non-zero: the Pepperstone data shows median spreads o
 
 | Context | Fill policy | Fill price |
 |---|---|---|
-| Manual replay (default `fillPolicy = "cursorClose"`) | Immediately at "now" | Cursor bar close (bid; ask = close + spread) ± slippage |
-| Market closed at cursor (next bar is after a `weekend`/`holiday`/`daily_break` gap) | Queued | Next bar **open** ± slippage |
-| Strategies (P3 default `fillPolicy = "nextOpen"`) | On the next `step` | Next bar **open** ± slippage |
+| Manual replay (default `fillPolicy = "cursorClose"`) | Immediately at "now" | Cursor bar close (bid; ask = close + spread), then adverse slippage (§4.2) |
+| Market closed at cursor (next bar is after a `weekend`/`holiday`/`daily_break` gap) | Queued | Next bar **open** (bid or ask), then adverse slippage (§4.2) |
+| Strategies (P3 default `fillPolicy = "nextOpen"`) | On the next `step` | Next bar **open** (bid or ask), then adverse slippage (§4.2) |
 
 `cursorClose` uses the last known price, so it is never look-ahead. `nextOpen` is stricter, because a strategy decides on the close of a bar and so cannot trade at that same price.
 
@@ -76,7 +107,20 @@ Rejections come with a reason code:
 | `MARKET_CLOSED_NO_DATA` | Cursor is at the end of the data range |
 | `RISK_NEEDS_SL` | Risk-% sizing without an SL |
 
-**Risk-% sizing:** `lots = floor((balance × risk%) / (|entry − SL| in points × valuePerPointPerLot) / 0.01) × 0.01`. If the result is < 0.01, reject with `VOLUME_INVALID`.
+**Risk-% sizing** includes every known cost, so the loss at the stop never exceeds the requested risk (except for gaps, see below):
+
+```
+riskBudgetUsd   = balance × risk%
+entryFill       = expected fill price on the entry side (buy: ask, sell: bid) incl. adverse slippage   // spread is inside this
+stopFill        = SL price moved by adverse exit slippage (§4.2)
+lossPerLotUsd   = |entryFill − stopFill| × contractSize → USD (§7)  +  2 × commissionPerLotPerSide
+lots            = floor(riskBudgetUsd / lossPerLotUsd / 0.01) × 0.01
+```
+
+- The spread is counted once, because a buy enters at the ask and is stopped at the bid (and the reverse for a sell). For USDxxx pairs, the USD conversion uses the current price.
+- If `lots` < 0.01, reject with `VOLUME_INVALID` ("risk too small for this stop").
+- The order panel shows the **planned risk in USD including costs**.
+- Honest limit: a **gap through the SL** can lose more than the planned risk. The UI says so (§11).
 
 ### 5.3 Stop-loss and take-profit
 
@@ -92,14 +136,14 @@ Evaluated on every M1 bar **after** the fill:
 | Situation | Rule |
 |---|---|
 | SL and TP both reachable in the same bar | **SL wins** (worst case) |
-| Bar **opens beyond SL** (gap) | Fill at **bar open** (worse than SL) − slippage |
+| Bar **opens beyond SL** (gap) | Fill at the bar's **open on the closing side** (buy position: open bid; sell position: open + spread = ask), which is worse than the SL. Then adverse slippage (§4.2: buy exit −, sell exit +). |
 | Bar opens beyond TP (favourable gap) | Fill at **TP price** (conservative; no positive slippage) |
-| Otherwise | Fill at SL or TP price exactly (SL also gets slippage) |
+| Otherwise | Fill at the SL or TP price exactly. SL fills then get adverse slippage (§4.2). TP fills get none. |
 
 ### 5.4 Modify and close
 
 - SL/TP modification uses the validation in §5.2 against "now" and takes effect from the next bar.
-- Manual close: buy at cursor bid close, sell at cursor ask close, ± slippage. Reason `manual`.
+- Manual close: buy position at the cursor bid close, sell position at the cursor ask close, then adverse slippage (§4.2). Reason `manual`.
 - Close reasons: `manual`, `sl`, `tp`, `stopout`, `sessionEnd` (open positions are closed at the last bar when the session is finished).
 
 ### 5.5 Not supported in P1
@@ -164,8 +208,8 @@ Extension `.vooruit.json`. Zod schema in `src/core/schema/session-file.ts`. Any 
   "range": { "from": "2024-01-01T00:00:00Z", "to": "2024-06-30T23:59:00Z" },
   "accountConfiguration": {
     "currency": "USD", "initialBalance": 10000, "leverage": 100,
-    "spreadMode": "historical", "fixedSpreadPts": null, "spreadAdjustmentPts": 0,
-    "commissionPerLotPerSide": 3.5, "slippagePts": 0,
+    "costProfile": { "name": "Raw-spread example", "spreadMode": "fixed", "spreadPts": 21,
+                     "commissionPerLotPerSide": 3.5, "slippagePts": 0 },
     "sizing": { "mode": "fixedLots", "value": 0.1 },
     "stopOutLevelPct": 50, "fillPolicy": "cursorClose"
   },
@@ -214,10 +258,12 @@ interface Engine {
 ## 11. Known limitations (shown to users)
 
 1. No tick data: M1 OHLC only. Intrabar order is unknown, so the worst case is assumed.
-2. Ask prices are reconstructed as bid + the bar's reported spread.
-3. No swaps or rollover, no partial fills, no requotes, unlimited liquidity.
-4. Drawdown uses bar-close equity, not intrabar extremes.
-5. Historical results do not predict future performance. Overfitting and look-ahead bias are real risks (Help page FDB-03).
+2. Ask prices are reconstructed as bid + the modelled spread. The default is a fixed spread per instrument. Historical mode uses the bar's minimum spread, which is optimistic.
+3. Costs come from the user-editable cost profile, which may differ from any real broker account.
+4. Gaps through a stop-loss can lose more than the planned risk.
+5. No swaps or rollover, no partial fills, no requotes, unlimited liquidity.
+6. Drawdown uses bar-close equity, not intrabar extremes.
+7. Historical results do not predict future performance. Overfitting and look-ahead bias are real risks (Help page FDB-03).
 
 ## 12. Versioning
 

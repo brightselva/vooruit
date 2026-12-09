@@ -38,9 +38,9 @@ A **backtest session** is one simulated account run on one instrument over one d
 | SES-02 | Choose a date range inside the instrument's coverage, shown from the manifest. The default is the last 3 months. | M |
 | SES-03 | Set the starting balance (default 10,000) in **USD** (the only account currency in P1). | M |
 | SES-04 | Set leverage (default 1:100; options 1:1 … 1:500). | M |
-| SES-05 | Spread mode: **historical** (from data, default) or **fixed** (N points), plus an extra spread adjustment in points (default 0). | M |
-| SES-06 | Commission per lot per side in USD (default 3.50, a typical raw-spread account; see [engine §4](../specs/BACKTESTING-ENGINE-SPECIFICATION.md#4-prices-spread-and-costs)). | M |
-| SES-07 | Slippage in points applied against the trader on market and stop fills (default 0). | S |
+| SES-05 | Each session has a **cost profile** ([engine §4.1](../specs/BACKTESTING-ENGINE-SPECIFICATION.md#41-cost-profile-user-editable)). Spread mode **fixed** (default, per-instrument default points) or **historical** (per-bar minimum with a floor, labelled optimistic). The spread value is **editable by the user**. | M |
+| SES-06 | Commission per lot per side in USD, **editable by the user** (default 3.50, shown as "Raw-spread example", not a broker quote; can be 0). The active profile name and values are shown on the order panel, results page and in exports. | M |
+| SES-07 | Slippage in points (default 0, editable), always adverse, with the direction set per execution side ([engine §4.2](../specs/BACKTESTING-ENGINE-SPECIFICATION.md#42-slippage-direction)). | S |
 | SES-08 | Position-sizing default: fixed lots (default 0.10) or % risk of balance (needs SL). | M |
 | SES-09 | Name a session. List, open, rename and delete local sessions. | M |
 | SES-10 | A session stores the engine version and dataset version used, for reproducibility. | M |
@@ -51,7 +51,7 @@ A **backtest session** is one simulated account run on one instrument over one d
 | ID | Requirement | Pri |
 |---|---|---|
 | DATA-01 | Load the dataset manifest (instruments, coverage, partitions, checksums, quality, licence note). | M |
-| DATA-02 | Download only the quarterly partitions needed for the chosen range, using short-lived signed links from the Worker. One links request per session load. | M |
+| DATA-02 | Download only the quarterly partitions needed for the chosen range, using short-lived signed links from the API (P1: presigned R2 S3-endpoint URLs; at go-live: edge data Worker, [architecture §7.4](../architecture/SYSTEM-ARCHITECTURE.md#74-data-delivery-path-private-data-vs-cdn-caching)). One links request per session load. | M |
 | DATA-03 | Show download progress per partition and overall. Retry failed downloads (3 tries, backoff). | M |
 | DATA-04 | Verify each partition's SHA-256 against the manifest. Reject and re-fetch on mismatch. | M |
 | DATA-05 | Decode in a Web Worker. The main thread never blocks for more than 50 ms. | M |
@@ -95,7 +95,7 @@ All execution rules are in [BACKTESTING-ENGINE-SPECIFICATION](../specs/BACKTESTI
 |---|---|---|
 | TRD-01 | Market buy and sell at the current replay time. Fills follow engine rules (cursor bar close, bid/ask; queued to next open when the market is closed). | M |
 | TRD-02 | Volume in lots: minimum 0.01, step 0.01. Or size by % risk with a stop-loss. | M |
-| TRD-03 | Optional SL and TP, set by price or by points/pips. Shows risk in USD and R:R before placing. | M |
+| TRD-03 | Optional SL and TP, set by price or by points/pips. Shows risk in USD **including spread, slippage and commission**, and R:R, before placing. Risk-% sizing uses the same cost-inclusive formula ([engine §5.2](../specs/BACKTESTING-ENGINE-SPECIFICATION.md#52-validation-on-submit)). | M |
 | TRD-04 | Modify the SL/TP of an open position, including by dragging lines on the chart (drag is S). | M |
 | TRD-05 | Close a position fully at market. | M |
 | TRD-06 | Multiple simultaneous positions, including hedged buy and sell. | M |
@@ -191,6 +191,7 @@ Detailed acceptance criteria are written into stories before Phase 2 starts.
 | MKT-01 | Instrument metadata supports stocks, futures, commodities and indices (sessions, contract spec, currency). | M |
 | TRD-12 | Pending orders (limit, stop), partial close, trailing stop. | S |
 | SES-12 | Non-USD account currencies, converted via available USD pairs. | S |
+| SES-13 | Save personal default cost profiles per instrument (Settings), used for new sessions. | S (P1 if time) |
 
 ## 4. Phase 3 functional requirements (summary)
 

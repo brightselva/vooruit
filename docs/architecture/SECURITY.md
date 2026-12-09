@@ -50,7 +50,8 @@ Flags: `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`. It is re-issued
 
 ## 4. Data access (login-gated market data)
 
-- Presigned R2 GET URLs (SigV4, `aws4fetch`), valid **10 minutes**, scoped to exact object keys in the current dataset version. Maximum 32 per request.
+- **Stage A (Phase 1):** presigned R2 GET URLs (SigV4, `aws4fetch`) on the R2 S3 endpoint, valid **10 minutes**, scoped to exact object keys in the current dataset version. Maximum 32 per request. Presigned URLs don't work on custom domains ([Architecture §7.4](SYSTEM-ARCHITECTURE.md#74-data-delivery-path-private-data-vs-cdn-caching)).
+- **Stage B (go-live, ADR-015):** data Worker on `data.<domain>` checks an HMAC-SHA256 token `{keys, exp ≤ 10 min, sub}` signed with `DATA_TOKEN_SECRET` before serving from the edge cache or R2. **Never** bind a public custom domain or `r2.dev` URL to the bucket.
 - The R2 bucket is **private**. There is no public `r2.dev` URL and no public custom domain.
 - R2 CORS allows `GET` only from the production, preview and local origins.
 - Honest limit: a signed-in user can still save what their browser downloads. Gating stops anonymous scraping and hotlinking, not a determined user. The licence position (LB-1) must accept this.
@@ -61,6 +62,7 @@ Flags: `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`. It is re-issued
 |---|---|---|---|
 | `SESSION_SECRET` | Cloudflare Pages secret; `.dev.vars` locally | Owner | Yearly, or on suspicion |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` (bucket-scoped, read-only for the app) | Pages secret | Owner | Yearly |
+| `DATA_TOKEN_SECRET` (stage B only) | Pages + data Worker secret | Owner | Yearly |
 | R2 upload token (read/write, pipeline only) | Owner's machine, `tools/data-pipeline/.env` | Owner | After each upload batch, or yearly |
 | GitHub fine-grained PAT (vooruit only, Contents R/W, ≤ 90 days) | Owner's git credential helper via `gh auth login` | Owner | **Rotate when the repo goes private at go-live** |
 
