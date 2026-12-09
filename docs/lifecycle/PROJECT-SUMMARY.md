@@ -42,7 +42,7 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | Start | 2026-12-09 20:16:43 IST |
 | End | 2026-12-09 20:21:06 IST |
 | Branch | `docs/spec-corrections` |
-| Outcome | ✅ Docs corrected. Data re-analysed. PR opened. |
+| Outcome | ✅ Docs corrected. Data re-analysed. [PR #2](https://github.com/brightselva/vooruit/pull/2) **merged into `main`** at 2026-12-09 20:22:21 IST (merge commit `3a0ca64`), on the owner's instruction. |
 
 ### What was done
 - **Data delivery (ISS-007):** confirmed the review is right. Defined two stages ([Architecture §7.4](../architecture/SYSTEM-ARCHITECTURE.md#74-data-delivery-path-private-data-vs-cdn-caching)): **A** (Phase 1) presigned URLs on the R2 S3 endpoint, private, no CDN, $0, no custom domain needed. **B** (go-live, ADR-015) a data Worker on `data.<domain>` that checks HMAC tokens and serves from the edge cache, with the bucket still private. Removed the CDN and edge-cache claims for the manifest. Bucket location hint APAC. Latency measurement task added.
