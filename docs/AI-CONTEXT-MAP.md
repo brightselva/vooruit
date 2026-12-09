@@ -24,6 +24,8 @@
 | Work on data: CSV source, validation, timezone, VBAR format, manifest, aggregation | [specs/MARKET-DATA-SPECIFICATION.md](specs/MARKET-DATA-SPECIFICATION.md) |
 | Work on fills, SL/TP, spread, margin, P/L, analytics formulas, session JSON | [specs/BACKTESTING-ENGINE-SPECIFICATION.md](specs/BACKTESTING-ENGINE-SPECIFICATION.md) |
 | Write tests, check Definition of Done, CI, bug severity | [specs/TESTING-STRATEGY.md](specs/TESTING-STRATEGY.md) |
+| Build UI: shadcn components, theme colours, the 12 motion patterns (M-01…M-12) | [specs/UI-DESIGN-SYSTEM.md](specs/UI-DESIGN-SYSTEM.md) |
+| Code style, TypeScript/React rules, no-boilerplate policy, commits and reviews | [specs/ENGINEERING-STANDARDS.md](specs/ENGINEERING-STANDARDS.md) |
 | **See what to build next and its status** (epics → stories → tasks) | [lifecycle/LIFECYCLE-SUMMARY.md](lifecycle/LIFECYCLE-SUMMARY.md) |
 | See what happened in previous runs (changes, issues, decisions) | [lifecycle/PROJECT-SUMMARY.md](lifecycle/PROJECT-SUMMARY.md) |
 | See per-task timing and notes | [lifecycle/TASK-LOG.md](lifecycle/TASK-LOG.md) |
@@ -71,10 +73,11 @@ When asked to **"execute E07"**, **"execute E07-S02"** or **"execute E07-S02-T03
 6. **Status lives only in LIFECYCLE-SUMMARY.** Other files link to it.
 7. **IDs are permanent.** Add new ones, never renumber.
 8. **Honesty:** results UI always says they are simulated and not predictive.
+9. **No boilerplate.** Compose shadcn primitives and the shared motion components. Follow [ENGINEERING-STANDARDS](specs/ENGINEERING-STANDARDS.md). Motion never runs on the chart canvas or slows replay.
 
 ## 7. Key decisions (details in Architecture §10)
 
-Cloudflare over Vercel · own Google sign-in on Workers + D1 over Supabase (cost at 2M users) · local-first sessions · UTC integer-point quarterly VBAR partitions · presigned R2 links · M1 bid execution with worst-case intrabar · GA4 with consent and UUID · Drive `drive.file` + Picker (P2) · sandboxed iframe + Worker for user code (P3).
+Cloudflare over Vercel · own Google sign-in on Workers + D1 over Supabase (cost at 2M users) · local-first sessions · UTC integer-point quarterly VBAR partitions · presigned R2 links · M1 bid execution with worst-case intrabar · GA4 with consent and UUID · Drive `drive.file` + Picker (P2) · sandboxed iframe + Worker for user code (P3) · shadcn/ui + Motion · theme grey black / neon purple / ice white.
 
 ## 8. Glossary
 

@@ -38,6 +38,9 @@ flowchart LR
 | Component | Technology | Responsibility |
 |---|---|---|
 | Web app | React 19 + TypeScript + Vite, Tailwind CSS v4 | UI, routing, state |
+| UI kit | shadcn/ui (Radix) restyled with Vooruit tokens, lucide-react icons, Sonner toasts | Accessible components we own ([UI-DESIGN-SYSTEM](../specs/UI-DESIGN-SYSTEM.md)) |
+| Motion | Motion (`motion/react`, LazyMotion), NumberFlow, dnd-kit | Interruptible animations, count-ups, drag and drop |
+| Tables | TanStack Table + TanStack Virtual | Large sortable trade histories |
 | Charting | TradingView Lightweight Charts (v5, plugins for drawings and markers) | Candles/line, scales, crosshair, primitives |
 | Core (pure TS) | No React or DOM | Simulation engine, aggregation, analytics, data decode, schemas |
 | Data worker | Web Worker | Download, checksum, gunzip, decode partitions |
@@ -78,7 +81,7 @@ flowchart LR
 │  │  └─ schema/              # Zod schemas: session file, manifest, API DTOs
 │  ├─ workers/                # data.worker.ts (P1), engine.worker.ts (P3)
 │  ├─ services/               # api client, db (Dexie), ga
-│  └─ ui/                     # shared components, design tokens
+│  └─ ui/                     # primitives/ (shadcn, restyled), motion/, theme.css
 ├─ functions/
 │  ├─ api/                    # route handlers (file-based routing)
 │  └─ _lib/                   # jwt, google-verify, presign, db, http helpers
@@ -254,6 +257,9 @@ Assumptions: 20 session loads per active user per month, ≤ 3 Worker requests p
 | 009 | **Pages Functions (same origin)** rather than a separate Worker | No CORS, one deploy, first-party cookie | Separate `api.` Worker (possible later with no client change except base URL) |
 | 010 | **Higher timeframes aggregated in the browser from M1** | Single source of truth, no look-ahead risk | Pre-aggregated files (option later for long-range context) |
 | 011 | **Sandboxed-iframe + Worker isolation for user code** (P3, spike in E18) | Opaque origin, no cookies or storage, killable | Plain Web Worker (not a security boundary), `eval` |
+| 012 | **shadcn/ui on Radix + Tailwind v4** | Ready-made accessible components we own and restyle. No custom component boilerplate. | Hand-built components, MUI/Chakra (heavier, harder to theme) |
+| 013 | **Motion + NumberFlow + dnd-kit + Sonner** for the 12 motion patterns | Interruptible springs, layout/FLIP, accessible drag and drop, undo toasts | CSS-only (no shared layout, not interruptible), react-beautiful-dnd (unmaintained) |
+| 014 | **Theme: grey black + neon purple + ice white** | Black dominant. The accent doesn't clash with green/red buy-sell and P/L semantics. | Burgundy, cherry and crimson palettes (red accent reads as "loss") |
 
 ## 11. Phase 2 and 3 extensions
 

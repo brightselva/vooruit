@@ -55,8 +55,8 @@ E00-S03 (licence, LB-1) ──────────────────�
 
 | Epic | Title | Phase | Window | Status | Tasks done |
 |---|---|---|---|---|---|
-| E00 | Project foundation, accounts and licence | 0 | 9 – 16 Dec | IN PROGRESS | 6 / 18 |
-| E01 | Tooling, skeleton and deploy | 1 | Wk 1 | TODO | 0 / 13 |
+| E00 | Project foundation, accounts and licence | 0 | 9 – 16 Dec | IN PROGRESS | 7 / 19 |
+| E01 | Tooling, skeleton, deploy and design system | 1 | Wk 1–2 | TODO | 0 / 22 |
 | E02 | Market data pipeline | 1 | Wk 1 | TODO | 0 / 14 |
 | E03 | Authentication (Google + Workers + D1) | 1 | Wk 2 | TODO | 0 / 16 |
 | E04 | Data delivery in the app | 1 | Wk 2 | TODO | 0 / 8 |
@@ -98,6 +98,7 @@ Phase 2 and 3 stories are split into tasks in the last week of the previous phas
 | E00-S01-T05 | Write AI-CONTEXT-MAP, CLAUDE.md, README | docs | DONE |
 | E00-S01-T06 | Commit docs on branch `docs/initial-specs` | chore | DONE |
 | E00-S01-T07 | Push branch and open PR to `main` (needs E00-S02-T06) | chore | BLOCKED (no push access yet) |
+| E00-S01-T08 | Add UI design system + motion spec and engineering standards; wire UX requirements and E01-S04 | docs | DONE |
 
 #### E00-S02 — Accounts and access 👤 · `TODO`
 *As the owner, I set up the accounts so that the app can be built and deployed at $0.*
@@ -128,8 +129,8 @@ Phase 2 and 3 stories are split into tasks in the last week of the previous phas
 
 ## 4. Phase 1: Core public launch (Access)
 
-### E01 — Tooling, skeleton and deploy · `TODO`
-Depends on: E00-S02-T05/T06 (deploy only) · Reqs: NFR-03, NFR-09, NFR-14
+### E01 — Tooling, skeleton, deploy and design system · `TODO`
+Depends on: E00-S02-T05/T06 (deploy only) · Reqs: NFR-03, NFR-09, NFR-14, UX-01…14 · Standards: [ENGINEERING-STANDARDS](../specs/ENGINEERING-STANDARDS.md)
 
 #### E01-S01 — App skeleton · `TODO`
 *As a developer, I want a clean, enforced project structure so that features stay modular.*
@@ -140,7 +141,7 @@ Depends on: E00-S02-T05/T06 (deploy only) · Reqs: NFR-03, NFR-09, NFR-14
 | E01-S01-T01 | Scaffold Vite + React 19 + TypeScript (strict) | feature | TODO |
 | E01-S01-T02 | Tailwind CSS v4, design tokens, base layout (header, main, panels) | feature | TODO |
 | E01-S01-T03 | Router with public (login, privacy, terms) and protected route groups | feature | TODO |
-| E01-S01-T04 | ESLint (with `import/no-restricted-paths` boundaries) + Prettier | chore | TODO |
+| E01-S01-T04 | ESLint (strict, a11y, `import/no-restricted-paths` boundaries) + Prettier + knip, per ENGINEERING-STANDARDS | chore | TODO |
 | E01-S01-T05 | Create the folder structure from architecture §4, with README stubs | chore | TODO |
 
 #### E01-S02 — Tests and CI · `TODO`
@@ -162,6 +163,23 @@ Depends on: E00-S02-T05/T06 (deploy only) · Reqs: NFR-03, NFR-09, NFR-14
 | E01-S03-T02 | Pages Function `GET /api/health` + shared error/HTTP helpers in `functions/_lib` | feature | TODO |
 | E01-S03-T03 | Local dev: `wrangler pages dev` + Vite proxy + `.dev.vars.example`, documented in README | chore | TODO |
 | E01-S03-T04 | Verify preview and production deploys | chore | TODO |
+
+#### E01-S04 — Design system and motion foundation · `TODO`
+*As a trader, I want a polished, smooth interface so that the app feels fast and easy to follow.*
+Reqs: UX-01…14 · Spec: [UI-DESIGN-SYSTEM](../specs/UI-DESIGN-SYSTEM.md)
+**Acceptance:** the dev-only `/__ui` gallery shows every pattern M-01…M-12 working, interruptible, and correct with reduced motion. The initial bundle stays ≤ 300 KB gz.
+
+| ID | Task | Type | Status |
+|---|---|---|---|
+| E01-S04-T01 | shadcn/ui init (Tailwind v4) + theme tokens (grey black / neon purple / ice white), fonts, base primitives (Button, Input, Tabs, Dialog, Sheet, Tooltip, DropdownMenu, Table, Toast) | feature | TODO |
+| E01-S04-T02 | Motion setup (`LazyMotion`, tokens) + `Button` press (M-01), `TabHighlighter` (M-02), `DirectionalSlide` (M-07), spring panels/side nav (M-10) | feature | TODO |
+| E01-S04-T03 | `AnimatedNumber` with NumberFlow + replay-speed guard (M-03) | feature | TODO |
+| E01-S04-T04 | `ExpandingCard` (M-04) and `ExpandingIconButton` (M-06) | feature | TODO |
+| E01-S04-T05 | `MorphIcon` set: play↔pause, menu↔close, sort asc↔desc + crossfade fallback (M-05) | feature | TODO |
+| E01-S04-T06 | `SortableList` (dnd-kit, M-09) + animated row reordering helper for virtual tables (M-08) | feature | TODO |
+| E01-S04-T07 | Undo-delete pattern: soft delete + Sonner countdown toast (M-11) | feature | TODO |
+| E01-S04-T08 | Skeleton set + chart ghost-candle skeleton + segmented data-progress loader (M-12) | feature | TODO |
+| E01-S04-T09 | Reduced-motion handling + Settings toggle. `/__ui` gallery (excluded from prod) with tests. | feature | TODO |
 
 ### E02 — Market data pipeline · `TODO`
 Depends on: — (upload needs E00-S02-T02/T03) · Reqs: DATA-01, DATA-04, DATA-08/09 · Spec: [MARKET-DATA-SPECIFICATION](../specs/MARKET-DATA-SPECIFICATION.md)
@@ -260,7 +278,7 @@ Depends on: E02-S02, E03-S01 · Reqs: DATA-01…09, NFR-01, NFR-06
 | ID | Task | Type | Status |
 |---|---|---|---|
 | E04-S02-T01 | Partition planner (range + warm-up context) | feature | TODO |
-| E04-S02-T02 | Data worker: parallel download with progress and retry/backoff | feature | TODO |
+| E04-S02-T02 | Data worker: parallel download with progress (segmented loader M-12) and retry/backoff | feature | TODO |
 | E04-S02-T03 | sha256 verify → gunzip → VBAR decode to typed arrays | feature | TODO |
 | E04-S02-T04 | IndexedDB partition cache (Dexie, LRU 500 MB) + Settings → Storage (usage, clear) | feature | TODO |
 
@@ -307,7 +325,7 @@ Depends on: E01, E04-S02 · Reqs: CHART-01…09
 | E05-S04-T01 | Horizontal line primitive | feature | TODO |
 | E05-S04-T02 | Trend line primitive | feature | TODO |
 | E05-S04-T03 | Rectangle primitive | feature | TODO |
-| E05-S04-T04 | Select/move/delete + persist with session | feature | TODO |
+| E05-S04-T04 | Select/move/delete (with undo, M-11) + persist with session | feature | TODO |
 | E05-S04-T05 | Drawing toolbar UX | feature | TODO |
 
 ### E06 — Replay · `TODO`
@@ -330,7 +348,7 @@ Depends on: E05-S02, E07-S01 · Reqs: RPL-01…08
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E06-S02-T01 | Replay toolbar (start date picker, play, step, speed) | feature | TODO |
+| E06-S02-T01 | Replay toolbar (start date picker, play↔pause morph M-05, expanding icon buttons M-06, step, speed) | feature | TODO |
 | E06-S02-T02 | Keyboard shortcuts (Space, →, Shift+→, B, S) | feature | TODO |
 
 ### E07 — Simulation engine · `TODO`
@@ -390,7 +408,7 @@ Depends on: E06-S01, E07-S02 · Reqs: TRD-01…11
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E08-S03-T01 | Live balance/equity/margin/free margin/margin level bar | feature | TODO |
+| E08-S03-T01 | Live balance/equity/margin/free margin/margin level bar (M-03 when paused, instant while fast replay) | feature | TODO |
 | E08-S03-T02 | "Execution assumptions" panel (TRD-11) | feature | TODO |
 
 ### E09 — Analytics and results · `TODO`
@@ -410,9 +428,9 @@ Depends on: E07-S03 · Reqs: ANL-01…08
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E09-S02-T01 | Summary cards (ANL-01…04) | feature | TODO |
+| E09-S02-T01 | Summary cards (ANL-01…04) with count-up numbers (M-03) | feature | TODO |
 | E09-S02-T02 | Equity and balance curve chart | feature | TODO |
-| E09-S02-T03 | Trade history table: sort, filter, show on chart | feature | TODO |
+| E09-S02-T03 | Trade history table: sort with animated rows (M-08), filter, show on chart | feature | TODO |
 | E09-S02-T04 | Disclaimer banner + assumptions (ANL-08) | feature | TODO |
 | E09-S02-T05 | Live mini-stats during replay (S) | feature | TODO |
 
@@ -425,8 +443,8 @@ Depends on: E04-S01 (manifest), E07-S03-T01 · Reqs: SES-01…11, EXP-01…05
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E10-S01-T01 | New-session wizard (instrument, range, account, costs, sizing) with defaults | feature | TODO |
-| E10-S01-T02 | Session list: open, rename, delete | feature | TODO |
+| E10-S01-T01 | New-session wizard (instrument, range, account, costs, sizing) with defaults and directional step slides (M-07) | feature | TODO |
+| E10-S01-T02 | Session list: expanding cards (M-04), drag reorder (M-09), rename, delete with undo (M-11) | feature | TODO |
 
 #### E10-S02 — Local persistence · `TODO`
 **Acceptance:** J-04 passes.

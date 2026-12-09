@@ -149,6 +149,27 @@ Formulas are in [BACKTESTING-ENGINE-SPECIFICATION §8](../specs/BACKTESTING-ENGI
 | FDB-02 | A feedback link (form or Telegram) available everywhere. | M |
 | FDB-03 | A Help page explaining execution assumptions, data provenance and backtest limits (look-ahead, overfitting, costs). | M |
 
+### 2.11 User experience and motion (UX)
+
+Design and implementation: [UI-DESIGN-SYSTEM](../specs/UI-DESIGN-SYSTEM.md). Pattern IDs M-01…M-12 are defined there.
+
+| ID | Requirement | Pri |
+|---|---|---|
+| UX-01 | UI is built from shadcn/ui components restyled with the Vooruit theme (grey black, neon purple, ice white). Black dominates. | M |
+| UX-02 | Buttons shrink slightly on press and spring back (M-01). | M |
+| UX-03 | Tab groups use a sliding highlighter (M-02). | M |
+| UX-04 | Changing numbers count from the old value (or 0 on first view) to the new value (M-03). Disabled during fast replay. | M |
+| UX-05 | Cards expand into a detail view without collapsing the list or losing scroll position (M-04). | S |
+| UX-06 | Toggle icons morph smoothly (M-05). | S |
+| UX-07 | Icon buttons reveal their label on hover or focus (M-06). | S |
+| UX-08 | Forward navigation slides left → right, back slides right → left (M-07). | M |
+| UX-09 | Re-sorted rows animate to their new position (M-08). | S |
+| UX-10 | Drag and drop to reorder lists (sessions, favourites, drawing layers), keyboard-accessible (M-09). | S |
+| UX-11 | Panels and navigation open and close with interruptible spring motion (M-10). | M |
+| UX-12 | Deletes animate out and offer Undo for 6 s before they are final (M-11). | M |
+| UX-13 | Skeletons and loaders match the final layout, show real progress and cost no main-thread time (M-12). | M |
+| UX-14 | All motion respects `prefers-reduced-motion` and the in-app motion setting. | M |
+
 ---
 
 ## 3. Phase 2 functional requirements (summary)
