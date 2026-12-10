@@ -17,7 +17,7 @@
 | ISS-008 | R-004 | Engine: slippage sign was wrong for sell-side gap fills. Historical spread is mostly zero (per-bar minimum). Commission default was presented too broadly. Risk sizing ignored costs. | Engine §4.1, §4.2, §5.2, §5.3 · E07-S01-T02/T04 | Resolved in docs |
 | ISS-009 | R-004 | Timezone conversion relied on one evidence type | Data spec §3.1 · E02-S01-T07 (independent reference, release gate), E02-S01-T08 (broker statement) | Partly resolved: 5 checks pass, 2 to do |
 | ISS-010 | R-005 | 6 commits on `main` (2d96435…2ba95db) are authored by the `BrightSelvaKumaran` identity (old global git email). It was never a collaborator, but GitHub lists it as a contributor. Fixing it means rewriting history and force-pushing `main`. | Owner decision | **Resolved** in R-006: `main` force-pushed by the owner (`2ba95db` → `eaffd9a`). Old branches deleted on GitHub. |
-| ISS-011 | R-007 | E01-S02 acceptance needs a real GitHub Actions run, which needs the branch pushed and a PR opened. Not done without the owner's go-ahead. | E01-S02 | Open |
+| ISS-011 | R-007 | E01-S02 acceptance needs a real GitHub Actions run. Branch pushed and [PR #4](https://github.com/brightselva/vooruit/pull/4) opened on the owner's instruction; waiting for the run. | E01-S02 | Open |
 | ISS-012 | R-007 | Toolchain constraints: TypeScript pinned to 6.0.x (typescript-eslint supports < 6.1; TS 7 is latest). ESLint 10 with an `overrides` entry for `eslint-plugin-jsx-a11y` (it declares ESLint ≤ 9; ESLint 9 is end-of-life). `eslint-plugin-import-x` replaces `eslint-plugin-import` (no ESLint 10 support); same `no-restricted-paths` rule. | Dependabot (weekly) | Open (watch) |
 | ISS-013 | R-007 | API tests run in plain Node, not `@cloudflare/vitest-pool-workers` (testing strategy §2): the pool needs Vitest 4, the repo uses Vitest 5. Fine for `/api/health`; D1/R2 tests need the pool. | E03-S01-T08 | Open |
 | ISS-014 | R-007 | Smoke test found Vite inlining small font files as `data:` URIs, which the CSP (no `font-src`) blocks. Fixed with `build.assetsInlineLimit: 0`; the CSP is unchanged. | E01-S03-T01 | Resolved |
@@ -47,7 +47,7 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | Scope executed | E01 (all 4 stories, 22 tasks) |
 | Start | 2026-12-10 17:29:00 IST (orientation); implementation from 17:31:46 |
 | End | 2026-12-10 17:55:22 IST (all local checks green) |
-| Branch | `feat/E01-tooling-skeleton`, commit `ef5b2a7` (local, **not pushed**) |
+| Branch | `feat/E01-tooling-skeleton`, commit `ef5b2a7`. Pushed 2026-12-10 17:57:37 IST on the owner's instruction; [PR #4](https://github.com/brightselva/vooruit/pull/4) opened (not merged). |
 | Outcome | ✅ 21 / 22 tasks DONE. E01-S03-T04 (verify preview/production deploys) **BLOCKED** on owner setup (Pages project E00-S02-T05, D1 ids E00-S02-T04). E01-S02 waits for its first GitHub Actions run (ISS-011). |
 
 ### What was built
@@ -65,7 +65,8 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | `npm run test:e2e` (Chromium) | ✅ 23 pass (6 smoke, 17 gallery incl. both reduced-motion modes) |
 | `npm audit --omit=dev --audit-level=high` | ✅ 0 vulnerabilities |
 | Browser check of `/` and `/__ui` | ✅ shell renders, no console errors; tab highlighter `layoutId` animation runs |
-| GitHub Actions, gitleaks, Cloudflare deploys | ⏳ not run (branch not pushed; ISS-011, E01-S03-T04) |
+| GitHub Actions, gitleaks | ⏳ first run on [PR #4](https://github.com/brightselva/vooruit/pull/4) (ISS-011) |
+| Cloudflare deploys | ⏳ blocked (E01-S03-T04) |
 
 ### New dependencies (engineering standards §6)
 All runtime packages are from the approved set (UI design system §1, architecture §3): `react`, `react-dom`, `react-router` (the router the skeleton task asks for), `radix-ui` and `class-variance-authority`/`clsx`/`tailwind-merge` (shadcn), `motion`, `@number-flow/react`, `@dnd-kit/*`, `sonner`, `lucide-react`, `@tanstack/react-virtual`, `zustand`, and `@fontsource-variable/inter` + `jetbrains-mono` (self-hosted fonts from design system §2.2, so the CSP needs no font host). Dev tools are those named in engineering standards §5 and testing strategy §2, plus `wrangler`.
@@ -85,7 +86,7 @@ Tasks ran interleaved (shared config files), so TASK-LOG records the E01 window 
 | D-29 | Gallery Playwright checks are behavioural and run under both `prefers-reduced-motion` values. Pixel baselines wait until they can be generated on the CI image. |
 
 ### Follow-ups
-- Owner: push the branch and open a PR to run CI for the first time (ISS-011).
+- Check the first CI run on [PR #4](https://github.com/brightselva/vooruit/pull/4); mark E01-S02 DONE when it is green (ISS-011).
 - Owner: E00-S02-T04/T05, then replace the D1 ids in `wrangler.toml` and run E01-S03-T04 (ISS-015).
 - E03-S01-T08 [CHANGE] (Workers test pool), E10-S02-T03 [CHANGE] (motion setting to Dexie).
 

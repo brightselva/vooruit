@@ -150,7 +150,7 @@ Depends on: E00-S02-T05/T06 (deploy only) · Reqs: NFR-03, NFR-09, NFR-14, UX-01
 | E01-S01-T04 | ESLint (strict, a11y, `import/no-restricted-paths` boundaries, via `eslint-plugin-import-x`) + Prettier + knip, per ENGINEERING-STANDARDS | chore | DONE |
 | E01-S01-T05 | Create the folder structure from architecture §4, with README stubs | chore | DONE |
 
-#### E01-S02 — Tests and CI · `IN PROGRESS` (all tasks done; acceptance needs the first GitHub Actions run, which needs the branch pushed and a PR)
+#### E01-S02 — Tests and CI · `IN PROGRESS` (all tasks done; acceptance waits on the first GitHub Actions run on [PR #4](https://github.com/brightselva/vooruit/pull/4))
 **Acceptance:** a PR runs lint, typecheck, unit (with coverage gates), API and Playwright smoke tests in GitHub Actions.
 
 | ID | Task | Type | Status |

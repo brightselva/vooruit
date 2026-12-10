@@ -52,3 +52,4 @@
 | 41 | E01-S04-T08 | feature | R-007 | — | — | — | DONE | `src/ui/motion/skeletons.tsx`, `primitives/skeleton.tsx`, CSS in `theme.css` |  |
 | 42 | E01-S04-T09 | feature | R-007 | — | — | — | DONE | `src/ui/motion/motion-preference.ts`, `src/features/settings/*`, `src/app/gallery/*`, `tests/e2e/gallery.spec.ts` | Gallery e2e under both reduced-motion modes |
 | 43 | E01 | chore | R-007 | — | — | — | DONE | Commit `ef5b2a7` on `feat/E01-tooling-skeleton` | Records the commit hash for row 20. Not pushed. |
+| 44 | E01 | chore | R-007 | 2026-12-10 17:57:37 | 2026-12-10 17:58:30 | ~1m | DONE | [PR #4](https://github.com/brightselva/vooruit/pull/4) | Branch pushed and PR opened on the owner instruction. End time approximate (PR created right after the push). |
