@@ -8,14 +8,15 @@
 
 | ID | Raised | Item | Linked task | State |
 |---|---|---|---|---|
-| ISS-001 | R-001 | Pepperstone redistribution rights unconfirmed (launch blocker LB-1) | E00-S03-T01 | Open |
+| ISS-001 | R-001 | Redistribution rights for the built-in data are unconfirmed (launch blocker LB-1). Source corrected in R-005: MT5 **demo account**, not Pepperstone. | E00-S03-T02…T04 | Open |
 | ISS-002 | R-001 | No push access to `brightselva/vooruit` for the local GitHub account (`BrightSelvaKumaran`, read-only) | E00-S02-T06, E00-S01-T07 | Closed in R-003 (owner signed in as `brightselva` via `gh auth login`) |
 | ISS-003 | R-001 | Instrument end dates differ (19 Nov – 2 Dec 2026). Optional aligned re-export. | E02-S01-T06 | Open |
-| ISS-004 | R-001 | Metal contract sizes (XAUUSD 100 oz, XAGUSD 5,000 oz) to verify against Pepperstone specs | E02-S01-T05 | Open |
+| ISS-004 | R-001 | Metal contract sizes (XAUUSD 100 oz, XAGUSD 5,000 oz) to verify against the demo server's symbol specifications | E02-S01-T05 | Open |
 | ISS-005 | R-002 | A GitHub token was shared in the chat, so it must be treated as exposed. Revoke it and create a new fine-grained token. The owner configures it locally with `gh auth login`. | E00-S02-T06 | Open |
 | ISS-007 | R-004 | Data delivery claimed CDN caching for private presigned R2 downloads. Presigned URLs only work on the S3 endpoint (no CDN), and a custom domain makes the bucket public. | Architecture §7.4, ADR-005/015, E04-S01-T03, E12-S03-T05 | Resolved in docs |
 | ISS-008 | R-004 | Engine: slippage sign was wrong for sell-side gap fills. Historical spread is mostly zero (per-bar minimum). Commission default was presented too broadly. Risk sizing ignored costs. | Engine §4.1, §4.2, §5.2, §5.3 · E07-S01-T02/T04 | Resolved in docs |
 | ISS-009 | R-004 | Timezone conversion relied on one evidence type | Data spec §3.1 · E02-S01-T07 (independent reference, release gate), E02-S01-T08 (broker statement) | Partly resolved: 5 checks pass, 2 to do |
+| ISS-010 | R-005 | 6 commits on `main` (2d96435…2ba95db) are authored by the `BrightSelvaKumaran` identity (old global git email). It was never a collaborator, but GitHub lists it as a contributor. Fixing it means rewriting history and force-pushing `main`. | Owner decision | **Resolved** in R-006: `main` force-pushed by the owner (`2ba95db` → `eaffd9a`). Old branches deleted on GitHub. |
 | ISS-006 | R-002 | Confirm slide direction M-07 (owner asked forward = left → right; the common convention is the opposite). Validate in the usability test. | E12-S03-T04 | Open |
 
 ## Configuration register (non-secret values only)
@@ -31,6 +32,62 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | Google OAuth Web client ID | — | E00-S02-T07 |
 | GA4 Measurement ID | — | E00-S02-T08 |
 | Live dataset version | — (planned `2026.12.1`) | E02-S02-T05 |
+
+---
+
+## R-006 — History rewrite: all commits authored by brightselva (ISS-010)
+
+| | |
+|---|---|
+| Scope | ISS-010 (owner approved "rewrite history") |
+| Start | 2026-12-10 09:11:50 IST |
+| End | 2026-12-10 09:12:19 IST |
+| Outcome | ✅ Rewritten and verified. The owner force-pushed `main` (`2ba95db` → `eaffd9a`) with the new fine-grained token, which is now stored in this repo's Keychain entry. Merged branches `docs/initial-specs` and `docs/spec-corrections` deleted on GitHub and locally. |
+
+- `git filter-branch --env-filter` changed author and committer `Bright Selva Kumaran <110169833+BrightSelvaKumaran@…>` → `brightselva <103505946+brightselva@users.noreply.github.com>` on `main`, `docs/initial-specs`, `docs/spec-corrections` and `docs/e00-owner-guide`.
+- Verified: no old identity remains, and every branch's file tree is **byte-identical** to before. Backups are kept locally as `backup/pre-rewrite/*` branches.
+- GitHub's "Verified" signatures on the two web merge commits and the initial commit are dropped, because rewritten commits can't keep GitHub's signature.
+- Merged PRs #1/#2 keep their old commits in GitHub's PR history. That can't be changed, but the contributor list follows `main`.
+
+**Old → new commit hashes** (older log entries above use the old hashes):
+
+| Old | New | Commit |
+|---|---|---|
+| 06af1f7 | 1de76b9 | Initial commit |
+| 2d96435 | deaf6a2 | E00-S01 docs baseline |
+| d14a7d3 | 2fa58fb | E00-S01-T08 design system |
+| 4923f08 | 27fcc82 | E00-S01-T07 log push and PR #1 |
+| fe4316e | 9ddabd9 | Merge PR #1 |
+| 0c40458 | f80e8c8 | E00-S01-T07 log merge of PR #1 |
+| 078f967 | cdbe9a9 | E00-S01-T09 spec corrections |
+| 3a0ca64 | dab1bbe | Merge PR #2 |
+| 2ba95db | eaffd9a | E00-S01-T09 log merge of PR #2 |
+| faee606 | 63659dc | E00-S01-T10 data source + owner guide |
+
+---
+
+## R-005 — Data source correction, push identity and owner guide (E00-S01-T10)
+
+| | |
+|---|---|
+| Scope executed | E00-S01-T10 |
+| Start | 2026-12-10 09:06:47 IST |
+| End | 2026-12-10 09:10:08 IST |
+| Branch | `docs/e00-owner-guide` |
+| Outcome | ✅ Docs corrected, guide written, repo identity configured. Push waits for the owner's first push with the new token. |
+
+### What was done
+- **Collaborators:** checked. The repo has only `brightselva` (admin) and no pending invitations. `BrightSelvaKumaran` was never a collaborator. It appears because of commit authorship (ISS-010).
+- **Push identity (repo-local config):** commits are authored as `brightselva <103505946+brightselva@users.noreply.github.com>`. The remote URL carries the `brightselva` username. The inherited `gh` credential helper is reset for this repo, which now uses **its own macOS Keychain entry** (`credential.useHttpPath=true`), filled by the owner's first `git push` with a fine-grained token. Other projects on this Mac are unaffected.
+- **Data source corrected:** the data is an **MT5 demo-account export**, not Pepperstone. Brokers' demo terms that were checked (Pepperstone, FOREX.com/StoneX, TMS) forbid redistribution. MetaQuotes publishes no demo-data licence. So the data is **local development only** until written permission. Test fixtures must be synthetic. The R2 upload of real data is blocked on E00-S03.
+- **E00-S03 rewritten** (T01 cancelled, T03/T04 added). New [E00-OWNER-SETUP-GUIDE](E00-OWNER-SETUP-GUIDE.md) with click-by-click steps for every open owner task.
+
+### Decisions
+| # | Decision |
+|---|---|
+| D-20 | Phase 1 data provider corrected to "MT5 demo-account export (operator TBC)". It is not publishable until LB-1 is cleared. It supersedes D-03. |
+| D-21 | This repo commits as `brightselva` and pushes only with a repo-scoped Keychain token (fine-grained PAT). Tokens are never handled by the assistant. |
+| D-22 | Recommended launch data route: **B (users import their own MT5 CSV)** while pursuing **A (permission)**. Pending the owner's choice in E00-S03-T02. |
 
 ---
 

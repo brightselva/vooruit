@@ -25,7 +25,7 @@ This file holds **plans and release criteria**. Live delivery status lives only 
 | Area | Included |
 |---|---|
 | Login | Mandatory Google sign-in (Cloudflare Worker + D1); account deletion |
-| Data | 9 Pepperstone M1 datasets, **Jan 2023 → Nov/Dec 2026**, served as login-gated, quarterly, compressed partitions from R2 |
+| Data | **Route decided in E00-S03.** Plan A: 9 built-in M1 datasets (MT5 demo export, Jan 2023 → Nov/Dec 2026) as login-gated quarterly partitions from R2, **only with written permission**. Plan B: users import their own MT5 CSV export (stays in their browser). |
 | Session | Instrument, date range, starting balance (USD), leverage, **editable cost profile** (spread, commission per lot, slippage, with defaults), position sizing |
 | Chart | Candles + line, M1→W1 timeframes built from M1, zoom/pan, crosshair, scales, auto-fit/reset, basic drawing tools |
 | Replay | Bar-by-bar reveal, play/pause/step, speed control, jump to date, no look-ahead |
@@ -56,7 +56,7 @@ Risk: the holiday weeks (24 Dec – 1 Jan) cut capacity. If E07 slips, drawing t
 
 | ID | Blocker | Owner |
 |---|---|---|
-| LB-1 | **Written confirmation that Pepperstone data may be redistributed** (or a replacement source) | Product owner |
+| LB-1 | **Licence for any built-in data**: written permission from the MT5 demo server's operator, a licensed source, or launch with user-imported data only (Plan B) | Product owner |
 | LB-2 | Cloudflare, Google Cloud, GA4 and GitHub access set up (E00-S02) | Product owner |
 | LB-3 | Phase 1 E2E success test passes on Chrome, Edge, Firefox, Safari | Engineering |
 

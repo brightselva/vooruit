@@ -55,7 +55,7 @@ E00-S03 (licence, LB-1) ──────────────────�
 
 | Epic | Title | Phase | Window | Status | Tasks done |
 |---|---|---|---|---|---|
-| E00 | Project foundation, accounts and licence | 0 | 9 – 16 Dec | IN PROGRESS | 10 / 20 |
+| E00 | Project foundation, accounts and licence | 0 | 9 – 16 Dec | IN PROGRESS | 11 / 23 |
 | E01 | Tooling, skeleton, deploy and design system | 1 | Wk 1–2 | TODO | 0 / 22 |
 | E02 | Market data pipeline | 1 | Wk 1 | TODO | 0 / 16 |
 | E03 | Authentication (Google + Workers + D1) | 1 | Wk 2 | TODO | 0 / 16 |
@@ -84,6 +84,7 @@ Phase 2 and 3 stories are split into tasks in the last week of the previous phas
 ## 3. Phase 0: Foundation
 
 ### E00 — Project foundation, accounts and licence · `IN PROGRESS`
+Owner steps for everything still open: **[E00-OWNER-SETUP-GUIDE](E00-OWNER-SETUP-GUIDE.md)**
 
 #### E00-S01 — Documentation baseline · `DONE`
 *As the team, we want agreed product, architecture and process docs, so that development (human or AI) starts from one shared reference.*
@@ -100,6 +101,7 @@ Phase 2 and 3 stories are split into tasks in the last week of the previous phas
 | E00-S01-T07 | Push branch and open PR to `main` ([PR #1](https://github.com/brightselva/vooruit/pull/1)) | chore | DONE |
 | E00-S01-T08 | Add UI design system + motion spec and engineering standards; wire UX requirements and E01-S04 | docs | DONE |
 | E00-S01-T09 | Spec corrections from review: two-stage data delivery (R2 vs CDN), engine slippage direction, editable cost profile, cost-inclusive risk sizing, spread quality, timezone evidence | change | DONE |
+| E00-S01-T10 | Correct data source to MT5 demo export and its licence status, add the owner setup guide, make the repo commit/push as `brightselva` with a repo-only token | change | DONE |
 
 #### E00-S02 — Accounts and access 👤 · `IN PROGRESS`
 *As the owner, I set up the accounts so that the app can be built and deployed at $0.*
@@ -117,14 +119,17 @@ Phase 2 and 3 stories are split into tasks in the last week of the previous phas
 | E00-S02-T08 | 👤 Create GA4 property + web stream. Share the **Measurement ID**. | owner | TODO |
 | E00-S02-T09 | 👤 Generate `SESSION_SECRET` (≥ 32 random bytes) and set it as a Pages secret (prod + preview) | owner | TODO |
 
-#### E00-S03 — Data licence (launch blocker LB-1) 👤 · `TODO`
-*As the owner, I confirm we may publicly serve the Pepperstone data, so that the launch is legally safe.*
+#### E00-S03 — Data source and licence (launch blocker LB-1) 👤 · `TODO`
+*As the owner, I settle where launch data comes from and that we may legally use it, so that the launch is safe.*
+Step-by-step: [E00-OWNER-SETUP-GUIDE §3](E00-OWNER-SETUP-GUIDE.md#9-e00-s03--data-source-and-licence)
 **Acceptance:** written permission is stored, or a replacement source is chosen and the market-data spec is updated.
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E00-S03-T01 | 👤 Ask Pepperstone in writing about redistributing MT5 history in a free web app | owner | TODO |
-| E00-S03-T02 | Record the outcome. If refused: choose a fallback (licensed vendor, or user-supplied data first) and update specs. | decision | TODO |
+| E00-S03-T01 | 👤 Ask Pepperstone in writing about redistributing MT5 history in a free web app | owner | CANCELLED (data is from an MT5 demo account, not Pepperstone) |
+| E00-S03-T02 | Record the outcome and decide the launch data route (A: permission → built-in data · B: user-imported MT5 CSV in P1 · C: licensed vendor). Update specs and lifecycle. | decision | TODO |
+| E00-S03-T03 | 👤 Identify the MT5 demo server name and the company operating it | owner | TODO |
+| E00-S03-T04 | 👤 Read that operator's demo terms and request written permission to redistribute (email template in the guide) | owner | TODO |
 
 ---
 
@@ -195,10 +200,10 @@ Depends on: — (upload needs E00-S02-T02/T03) · Reqs: DATA-01, DATA-04, DATA-0
 | E02-S01-T02 | Hard validation rules V-01…V-08 + soft rules Q-01…Q-04 (shared code in `src/core/market-data/normalise`) | feature | TODO |
 | E02-S01-T03 | Server time (NY+7h) → UTC conversion + automated tests T-TZ-1…T-TZ-5 | feature | TODO |
 | E02-S01-T04 | Gap classification + per-instrument quality report JSON incl. spread statistics (T-SPREAD) | feature | TODO |
-| E02-S01-T05 | Instrument metadata module. Verify metal contract sizes against Pepperstone specs. | feature | TODO |
+| E02-S01-T05 | Instrument metadata module. Verify metal contract sizes against the demo server's symbol specifications. | feature | TODO |
 | E02-S01-T06 | 👤 (Optional) Re-export so all instruments end on the same date | owner | TODO |
 | E02-S01-T07 | Independent timezone reference check (T-TZ-REF): sample ≥ 20 converted bars across seasons and DST weeks against an independent UTC-stamped source. **Release gate.** | test | TODO |
-| E02-S01-T08 | Capture Pepperstone's documented MT5 server-time convention (URL + date) in the quality report | docs | TODO |
+| E02-S01-T08 | Capture the demo server operator's documented server-time convention (URL + date) in the quality report | docs | TODO |
 
 #### E02-S02 — Encode and publish · `TODO`
 **Acceptance:** 144 quarterly VBAR partitions + manifest are in R2 under `datasets/2026.12.1/`. `data:verify` passes. Round-trip is lossless.
@@ -209,9 +214,9 @@ Depends on: — (upload needs E00-S02-T02/T03) · Reqs: DATA-01, DATA-04, DATA-0
 | E02-S02-T02 | Quarterly partitioner, gzip, sha256 | feature | TODO |
 | E02-S02-T03 | Manifest generator + Zod schema `src/core/schema/manifest.ts` | feature | TODO |
 | E02-S02-T04 | `data:verify` command (re-decode, recheck, T-COV) | feature | TODO |
-| E02-S02-T05 | `data:upload` to R2 + `datasets/current.json` + T-SHA | feature | TODO |
+| E02-S02-T05 | `data:upload` to R2 + `datasets/current.json` + T-SHA. **Blocked for real data until E00-S03 clears publication.** | feature | TODO |
 | E02-S02-T06 | R2 CORS config (GET from app origins) | chore | TODO |
-| E02-S02-T07 | Fixture dataset for tests (2 instruments × 1 quarter) | chore | TODO |
+| E02-S02-T07 | **Synthetic** fixture dataset for tests (generated, 2 instruments × 1 quarter, realistic gaps). Never derived from licensed or demo data, because the repo is public. | chore | TODO |
 
 #### E02-S03 — Measure and decide · `TODO`
 

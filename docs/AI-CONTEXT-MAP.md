@@ -9,7 +9,7 @@
 - Users **must sign in with Google**, pick an instrument and date range, **replay** M1 history, place **simulated trades**, and get **analytics**. Phase 3 adds indicators and automated strategies.
 - **Local-first**: all charting, replay, simulation and analytics run in the browser. Sessions live in IndexedDB, are exported as versioned JSON, and sync to Google Drive in Phase 2.
 - **Cloudflare only**: Pages (app) + Pages Functions (`/api/*`) + D1 (users) + R2 (market data via presigned links). **Budget: $0 until scale, ≤ $50/month at 2M users.**
-- Data: **Pepperstone MT5 M1**, 9 instruments, Jan 2023 → Nov/Dec 2026, converted to UTC (server = New York + 7h).
+- Data: **MT5 demo-account M1 export** (server/operator TBC), 9 instruments, Jan 2023 → Nov/Dec 2026, converted to UTC (server = New York + 7h). **Not publishable until licence resolved (LB-1); local dev only.**
 - Repo: `github.com/brightselva/vooruit` (public during the MVP). Launch: **14 Jan 2027**.
 
 ## 2. Where to look (by intent)
@@ -29,6 +29,7 @@
 | **See what to build next and its status** (epics → stories → tasks) | [lifecycle/LIFECYCLE-SUMMARY.md](lifecycle/LIFECYCLE-SUMMARY.md) |
 | See what happened in previous runs (changes, issues, decisions) | [lifecycle/PROJECT-SUMMARY.md](lifecycle/PROJECT-SUMMARY.md) |
 | See per-task timing and notes | [lifecycle/TASK-LOG.md](lifecycle/TASK-LOG.md) |
+| Guide the owner through account, secret and licence setup (E00) | [lifecycle/E00-OWNER-SETUP-GUIDE.md](lifecycle/E00-OWNER-SETUP-GUIDE.md) |
 | Read the original idea (historical, superseded by the docs above) | [../vision/PROJECT_IDEA.md](../vision/PROJECT_IDEA.md) |
 
 ## 3. Current state (read these three for "where are we?")

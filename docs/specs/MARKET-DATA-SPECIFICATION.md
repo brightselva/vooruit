@@ -9,7 +9,7 @@ Historical data is the foundation of the product. This spec defines the source, 
 
 | Item | Value |
 |---|---|
-| Provider | **Pepperstone**, MetaTrader 5 history export |
+| Provider | **MetaTrader 5 demo-account** history export. Server name and operating company **to be confirmed** (E00-S03-T03). *Earlier docs said Pepperstone; corrected 2026-12-10.* |
 | Location (owner's machine) | `~/Desktop/CHARTDATA/{FOREX,COMMODITY}/` (**never committed**) |
 | Files | 2 per instrument: `SYMBOL_M1_2023…_202601022354.csv` and `SYMBOL_M1_202601…_2026….csv` |
 | Raw size | 740 MB CSV |
@@ -19,7 +19,7 @@ Historical data is the foundation of the product. This spec defines the source, 
 | `TICKVOL` | Number of price updates in the minute (kept) |
 | `VOL` | Always 0 (dropped) |
 | `SPREAD` | Spread in **points** as reported by MT5 for the bar (kept; used for the historical spread mode) |
-| Licence | ⚠️ **Redistribution not yet confirmed. Launch blocker LB-1.** Personal-use export terms may not allow public serving. |
+| Licence | ⛔ **Not cleared for publication.** Broker demo terms generally allow only personal, non-commercial use and forbid redistribution. MetaQuotes publishes no data licence for its demo server. **Until written permission exists (LB-1), this data is used only on the owner's machine for development**: never committed, never uploaded to R2, never served. |
 
 ### 1.1 Inventory (validated 2026-12-09)
 
@@ -77,7 +77,7 @@ Decision: the engine **defaults to a fixed, user-editable spread per instrument*
 | XAUUSD | 2 | 0.01 | 0.1 | 100 oz | USD | 0.01 / 0.01 |
 | XAGUSD | 3 | 0.001 | 0.01 | 5,000 oz | USD | 0.01 / 0.01 |
 
-Contract sizes for metals are **to be verified against Pepperstone's contract specifications** (task E02-S01-T05). Metadata lives in `src/core/market-data/instruments.ts` and is copied into the manifest.
+Contract sizes for metals are **to be verified against the demo server's symbol specifications** (MT5 → Market Watch → Symbols → Specification) (task E02-S01-T05). Metadata lives in `src/core/market-data/instruments.ts` and is copied into the manifest.
 
 ## 2. Pipeline overview
 
@@ -99,7 +99,7 @@ The same validation and normalisation code is reused in the browser for Phase 2 
 
 ## 3. Time zone rule
 
-Pepperstone MT5 server time follows the **"New York close" convention: server = New York time + 7 hours, all year.** Effectively that is UTC+2 when New York is on standard time and UTC+3 when New York observes DST.
+The MT5 demo server's time follows the **"New York close" convention: server = New York time + 7 hours, all year.** Effectively that is UTC+2 when New York is on standard time and UTC+3 when New York observes DST.
 
 ```
 utc = serverTime − 7h → interpreted in America/New_York → to UTC
@@ -114,7 +114,7 @@ The conversion is a publishing decision, so it rests on several **independent** 
 
 | # | Check | Method | Result |
 |---|---|---|---|
-| 1 | Broker's documented convention | Pepperstone's published MT5 server-time statement, captured with URL and date in the quality report | ⏳ **To do** (E02-S01-T08) |
+| 1 | Operator's documented convention | The demo server operator's published server-time statement, captured with URL and date in the quality report | ⏳ **To do** (E02-S01-T08) |
 | 2 | Weekly open and close | First bar after each weekend and last bar before it (EURUSD 2023–2026) | ✅ 201/204 weeks open **Mon 00:0x** server time, 200/204 close **Fri 23:5x**. That is 17:00 New York, the forex week boundary, in **every** season. |
 | 3 | US DST transition dates | First bar after each US switch (Mar/Nov 2023–2026, 8 switches) converted to UTC | ✅ Sun 21:0x UTC after spring switches, Sun 22:0x UTC after autumn switches, as expected for 17:00 New York |
 | 4 | US-vs-EU DST mismatch weeks | FOMC decisions (14:00 New York) and press conferences (14:30), 24 meetings 2023–2025, including 5 in the 2–3 weeks when US and EU clocks differ | ✅ All 24 tick-volume spikes fall at **21:00–21:46 server time**. An EU-DST (EET) server clock would show 20:xx in those 5 weeks. None do. |
@@ -220,7 +220,7 @@ Possible future optimisation (VBAR v2): delta-encode `t` and prices. Only do thi
   "datasetVersion": "2026.12.1",
   "generatedAt": "2026-12-12T10:00:00Z",
   "source": {
-    "provider": "Pepperstone",
+    "provider": "MT5 demo server (operator TBC)",
     "platform": "MetaTrader 5 export",
     "priceBasis": "bid",
     "sourceTimezone": "server time = America/New_York + 7h",
