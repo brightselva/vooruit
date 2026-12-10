@@ -74,7 +74,7 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | Start | 2026-12-10 09:06:47 IST |
 | End | 2026-12-10 09:10:08 IST |
 | Branch | `docs/e00-owner-guide` |
-| Outcome | ✅ Docs corrected, guide written, repo identity configured. Push waits for the owner's first push with the new token. |
+| Outcome | ✅ Docs corrected, guide written, repo identity configured. [PR #3](https://github.com/brightselva/vooruit/pull/3) **merged into `main`** at 2026-12-10 09:17:08 IST (merge commit `d9a35ba`), on the owner's instruction. |
 
 ### What was done
 - **Collaborators:** checked. The repo has only `brightselva` (admin) and no pending invitations. `BrightSelvaKumaran` was never a collaborator. It appears because of commit authorship (ISS-010).
