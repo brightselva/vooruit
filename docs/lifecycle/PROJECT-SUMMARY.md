@@ -16,7 +16,7 @@
 | ISS-007 | R-004 | Data delivery claimed CDN caching for private presigned R2 downloads. Presigned URLs only work on the S3 endpoint (no CDN), and a custom domain makes the bucket public. | Architecture §7.4, ADR-005/015, E04-S01-T03, E12-S03-T05 | Resolved in docs |
 | ISS-008 | R-004 | Engine: slippage sign was wrong for sell-side gap fills. Historical spread is mostly zero (per-bar minimum). Commission default was presented too broadly. Risk sizing ignored costs. | Engine §4.1, §4.2, §5.2, §5.3 · E07-S01-T02/T04 | Resolved in docs |
 | ISS-009 | R-004 | Timezone conversion relied on one evidence type | Data spec §3.1 · E02-S01-T07 (independent reference, release gate), E02-S01-T08 (broker statement) | Partly resolved: 5 checks pass, 2 to do |
-| ISS-010 | R-005 | 6 commits on `main` (2d96435…2ba95db) are authored by the `BrightSelvaKumaran` identity (old global git email). It was never a collaborator, but GitHub lists it as a contributor. Fixing it means rewriting history and force-pushing `main`. | Owner decision | Open |
+| ISS-010 | R-005 | 6 commits on `main` (2d96435…2ba95db) are authored by the `BrightSelvaKumaran` identity (old global git email). It was never a collaborator, but GitHub lists it as a contributor. Fixing it means rewriting history and force-pushing `main`. | Owner decision | Rewritten locally in R-006. Resolved once `main` is force-pushed. |
 | ISS-006 | R-002 | Confirm slide direction M-07 (owner asked forward = left → right; the common convention is the opposite). Validate in the usability test. | E12-S03-T04 | Open |
 
 ## Configuration register (non-secret values only)
@@ -32,6 +32,37 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | Google OAuth Web client ID | — | E00-S02-T07 |
 | GA4 Measurement ID | — | E00-S02-T08 |
 | Live dataset version | — (planned `2026.12.1`) | E02-S02-T05 |
+
+---
+
+## R-006 — History rewrite: all commits authored by brightselva (ISS-010)
+
+| | |
+|---|---|
+| Scope | ISS-010 (owner approved "rewrite history") |
+| Start | 2026-12-10 09:11:50 IST |
+| End | 2026-12-10 09:12:19 IST |
+| Outcome | ✅ Local branches rewritten and verified. ⏳ Force-push of `main` by the owner (first push with the new token). |
+
+- `git filter-branch --env-filter` changed author and committer `Bright Selva Kumaran <110169833+BrightSelvaKumaran@…>` → `brightselva <103505946+brightselva@users.noreply.github.com>` on `main`, `docs/initial-specs`, `docs/spec-corrections` and `docs/e00-owner-guide`.
+- Verified: no old identity remains, and every branch's file tree is **byte-identical** to before. Backups are kept locally as `backup/pre-rewrite/*` branches.
+- GitHub's "Verified" signatures on the two web merge commits and the initial commit are dropped, because rewritten commits can't keep GitHub's signature.
+- Merged PRs #1/#2 keep their old commits in GitHub's PR history. That can't be changed, but the contributor list follows `main`.
+
+**Old → new commit hashes** (older log entries above use the old hashes):
+
+| Old | New | Commit |
+|---|---|---|
+| 06af1f7 | 1de76b9 | Initial commit |
+| 2d96435 | deaf6a2 | E00-S01 docs baseline |
+| d14a7d3 | 2fa58fb | E00-S01-T08 design system |
+| 4923f08 | 27fcc82 | E00-S01-T07 log push and PR #1 |
+| fe4316e | 9ddabd9 | Merge PR #1 |
+| 0c40458 | f80e8c8 | E00-S01-T07 log merge of PR #1 |
+| 078f967 | cdbe9a9 | E00-S01-T09 spec corrections |
+| 3a0ca64 | dab1bbe | Merge PR #2 |
+| 2ba95db | eaffd9a | E00-S01-T09 log merge of PR #2 |
+| faee606 | 63659dc | E00-S01-T10 data source + owner guide |
 
 ---
 
