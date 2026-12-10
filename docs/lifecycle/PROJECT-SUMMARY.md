@@ -47,7 +47,7 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | Scope executed | E01 (all 4 stories, 22 tasks) |
 | Start | 2026-12-10 17:29:00 IST (orientation); implementation from 17:31:46 |
 | End | 2026-12-10 17:55:22 IST (all local checks green) |
-| Branch | `feat/E01-tooling-skeleton` (committed locally, **not pushed**) |
+| Branch | `feat/E01-tooling-skeleton`, commit `ef5b2a7` (local, **not pushed**) |
 | Outcome | ✅ 21 / 22 tasks DONE. E01-S03-T04 (verify preview/production deploys) **BLOCKED** on owner setup (Pages project E00-S02-T05, D1 ids E00-S02-T04). E01-S02 waits for its first GitHub Actions run (ISS-011). |
 
 ### What was built

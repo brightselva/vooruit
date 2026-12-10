@@ -51,3 +51,4 @@
 | 40 | E01-S04-T07 | feature | R-007 | — | — | — | DONE | `src/ui/motion/{undo-delete,countdown-ring}.tsx` |  |
 | 41 | E01-S04-T08 | feature | R-007 | — | — | — | DONE | `src/ui/motion/skeletons.tsx`, `primitives/skeleton.tsx`, CSS in `theme.css` |  |
 | 42 | E01-S04-T09 | feature | R-007 | — | — | — | DONE | `src/ui/motion/motion-preference.ts`, `src/features/settings/*`, `src/app/gallery/*`, `tests/e2e/gallery.spec.ts` | Gallery e2e under both reduced-motion modes |
+| 43 | E01 | chore | R-007 | — | — | — | DONE | Commit `ef5b2a7` on `feat/E01-tooling-skeleton` | Records the commit hash for row 20. Not pushed. |
