@@ -54,3 +54,4 @@
 | 43 | E01 | chore | R-007 | — | — | — | DONE | Commit `ef5b2a7` on `feat/E01-tooling-skeleton` | Records the commit hash for row 20. Not pushed. |
 | 44 | E01 | chore | R-007 | 2026-12-10 17:57:37 | 2026-12-10 17:58:30 | ~1m | DONE | [PR #4](https://github.com/brightselva/vooruit/pull/4) | Branch pushed and PR opened on the owner instruction. End time approximate (PR created right after the push). |
 | 45 | E01-S02-T03 [BUG] | bug | R-007 | 2026-12-10 18:00:00 | 2026-12-10 18:06:00 | ~6m | DONE | `package-lock.json` | ISS-016: `npm ci` failed on Linux (lockfile missing `@emnapi/*`). Regenerated lockfile; check, build, size, e2e re-run green locally. Times approximate (from the surrounding `date` calls). |
+| 46 | E01-S02-T03 [BUG] | bug | R-007 | 2026-12-10 17:58:10 | 2026-12-10 18:01:16 | ~3m | DONE | Commit `4d217a8` | Correction to row 45: real window is from the PR-log commit (`date` 17:58:10) to the fix commit (`date` 18:01:16); row 45 times were wrong. |
