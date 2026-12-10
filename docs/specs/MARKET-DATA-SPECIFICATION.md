@@ -92,8 +92,12 @@ Implemented by `tools/data-pipeline` (Node 22+, streaming, no full-file loads):
 ```
 npm run data:build -- --input ~/Desktop/CHARTDATA --out .data-out --version 2026.12.1
 npm run data:verify -- --out .data-out            # re-decode + recheck every partition
-npm run data:upload -- --out .data-out            # wrangler/S3 to R2 (owner's machine)
+npm run data:upload -- --out .data-out            # R2 S3 API (owner's machine); refuses while the licence is pending
+npm run data:measure -- --out .data-out           # partition sizes, decode time, delta-encoding trial
+npm run data:synth -- --out <dir>                 # synthetic MT5 exports for tests
 ```
+
+Implementation and usage: [tools/data-pipeline/README.md](../../tools/data-pipeline/README.md).
 
 The same validation and normalisation code is reused in the browser for Phase 2 uploads (`src/core/market-data/normalise`).
 
@@ -123,6 +127,18 @@ The conversion is a publishing decision, so it rests on several **independent** 
 | 7 | Independent reference | Compare a sample of converted bars (e.g. 20 timestamps across seasons, including DST weeks) against an independent UTC-stamped source for the same instrument | ⏳ **To do** (E02-S01-T07). Publishing is blocked until this passes. |
 
 Checks 2–6 run automatically in the pipeline as tests **T-TZ-1…T-TZ-5** ([testing strategy §8](TESTING-STRATEGY.md#8-data-release-tests-owners-machine-real-data)), on every dataset version. Checks 1 and 7 are release gates recorded in the quality report.
+
+**Pipeline results (E02, 2026-12-10, dataset `2026.12.1`, EURUSD).** All five pass, and a failure stops the build:
+
+| Test | Result |
+|---|---|
+| T-TZ-1 | Modal jobs-report peak **12:30 UTC** in US summer time (24/30 months) and **13:30 UTC** in winter (8/17) |
+| T-TZ-2 | 201/202 weekly opens and 200/202 closes in the expected UTC hour |
+| T-TZ-3 | 8/8 first bars after a US switch on the expected Sunday UTC hour |
+| T-TZ-4 | 24/24 FOMC days peak in the hour after 14:00 New York, **5/5 in US/EU DST-mismatch weeks** |
+| T-TZ-5 | 0 ordering violations in 1,455,626 bars |
+
+Two definitions were tightened after the first run on real data, without changing the rule under test: the FOMC peak is searched in **12:30–16:30 New York** only (on 2023-11-01 the 10:00 releases and on 2024-06-12 the 08:30 CPI out-traded the FOMC minute), and a weekly open up to **30 minutes late** still counts for T-TZ-3 (the 2026-11-01 open was 22:11 UTC, still the right hour). A server clock one hour off still fails both.
 
 Consequences:
 - All stored times are **UTC unix seconds**.
@@ -177,7 +193,11 @@ The platform **never fabricates candles.** Every gap > 1 minute is classified an
 | `holiday` | ≥ 3 days, or a known holiday calendar date (Christmas, New Year) | 2 (FX), 4–5 (metals) |
 | `daily_break` | Metals' daily ~1 h maintenance break around server midnight | ~800 (metals only) |
 | `no_ticks` | < 60 min during market hours with no price change (illiquid minutes) | FX ~1,000–1,300; metals ~25–100 |
-| `missing` | Anything else (unexpected outage) | 3 short ones per FX pair (1 h–1 d), to be listed in the report |
+| `missing` | Anything else (unexpected outage) | 3 short ones per FX pair (1–2 h), 1–3 for metals. All are listed in the quality report. |
+
+Classifier rules (`src/core/market-data/normalise/gaps.ts`), applied in this order to every gap > 1 minute: **weekend** (previous bar on a New York Friday, next on Sunday/Monday, under 3 days) → **holiday** (3 days or more; or ≥ 60 min missing with an end on 24/25/31 Dec or 1 Jan New York dates; or, for metals, 2–6 h missing that ends at the 18:00 New York reopen, which is the early close before a US holiday) → **daily_break** (metals only, ≤ 2 h, spanning server midnight) → **no_ticks** (≤ 59 min missing) → **missing**.
+
+Observed on `2026.12.1`: weekends 196–202 per instrument · holidays 6 per FX pair, 34 for metals (Christmas, New Year, Good Friday and the US-holiday early closes) · `daily_break` 771/776 (XAU/XAG) · `no_ticks` 1,052–1,171 per FX pair, 25 (XAU) and 103 (XAG) · `missing` 3 per FX pair, 1 (XAU) and 3 (XAG).
 
 The chart shows `weekend`, `holiday` and `daily_break` as normal session gaps (time compressed). `missing` is marked with a subtle gap marker and listed in Data info (DATA-08).
 
@@ -188,6 +208,7 @@ The chart shows `weekend`, `holiday` and `daily_break` as normal session gaps (t
 - One file per **instrument × UTC calendar quarter** (`2023-Q1` … `2026-Q4`): 16 per instrument, 144 in total.
 - Partition id: `forex/EURUSD/M1/2024-Q3`.
 - Size estimate: ~93k bars × 26 B ≈ 2.4 MB raw → **~0.8–1.2 MB gzipped**. Whole dataset ≈ 150 MB.
+- **Measured (E02-S03, `2026.12.1`):** 144 partitions, **133.6 MB** in total, median **0.91 MB**, largest **1.29 MB**.
 - The last partition of each instrument is marked `"partial": true`.
 
 ### 6.2 VBAR v1 binary layout (little-endian, then gzip)
@@ -210,7 +231,7 @@ The chart shows `weekend`, `holiday` and `daily_break` as normal session gaps (t
 | … | u16[n] | `sp` |
 
 The format is column-oriented, so the browser builds typed arrays with no per-bar objects. Compression: gzip level 9, decompressed in the browser with `DecompressionStream('gzip')`.
-Possible future optimisation (VBAR v2): delta-encode `t` and prices. Only do this if the E02 measurements justify it.
+**VBAR v2 decision (E02-S03-T01): not needed for launch; v1 stays.** Measured on this Mac with `DecompressionStream` + decode: median **9.7 ms**, worst **33.7 ms** per partition (budget 150 ms in the worker, so even a device 4× slower stays inside it). A delta + zigzag-varint prototype of every column then gzip gives **−60% bytes** (6.6 MB vs 16.8 MB on a sample of 18 partitions). That is a real but optional saving: revisit only if the cold-load latency measurement (E04-S01-T03) misses NFR-01. A 3-month range is 1–2 partitions (≈ 1–2.5 MB).
 
 ### 6.3 Manifest (`datasets/<version>/manifest.json`)
 

@@ -1,3 +1,3 @@
 # schema
 
-Zod schemas at the edges: `SessionFileV1`, the dataset manifest and API payloads. Also used by `functions/`. Starts in E02-S02-T03.
+Zod schemas for every boundary: dataset manifest (`manifest.ts`, E02), session file (E10), API DTOs. `functions/` may import this folder and nothing else from `src`.

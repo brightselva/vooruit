@@ -26,12 +26,13 @@ npm run dev:api      # Pages Functions on http://localhost:8788 (second terminal
 npm run preview      # production build + Functions + _headers on http://localhost:8788
 ```
 
-Copy `.dev.vars.example` to `.dev.vars` for local secrets (git-ignored). `wrangler.toml` holds placeholder D1 ids until the owner creates the databases (E00-S02-T04). The dev-only component gallery is at `/__ui`.
+Copy `.dev.vars.example` to `.dev.vars` for local secrets and `.env.example` to `.env` for the public `VITE_GOOGLE_CLIENT_ID` (both git-ignored). `wrangler.toml` holds placeholder D1 ids until the owner creates the databases (E00-S02-T04). The dev-only component gallery is at `/__ui`.
 
 | Command | What it does |
 |---|---|
 | `npm run check` | Format check, lint, typecheck, knip, unit + API tests with coverage gates |
 | `npm run test:e2e` | Playwright smoke (production build) and gallery tests. Run `npm run build` first. |
+| `npm run data:build` / `data:verify` / `data:measure` / `data:upload` / `data:synth` | Market-data pipeline, see [tools/data-pipeline](tools/data-pipeline/README.md) |
 | `npm run size` | Initial JS budget, 300 KB gzipped (NFR-03). Run after `npm run build`. |
 
 ## Stack

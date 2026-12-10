@@ -5,7 +5,7 @@ pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
 
 [vars]
-GOOGLE_CLIENT_ID = ""          # E00-S02-T07 (public, not a secret)
+GOOGLE_CLIENT_ID = "306365709801-5pic6fe20na9dn7gg32e7o38k9q0oiaf.apps.googleusercontent.com"  # E00-S02-T07 (public, not a secret)
 R2_ACCOUNT_ID = ""             # E00-S02-T01 (public, not a secret)
 R2_BUCKET = "vooruit-market-data"
 
@@ -22,7 +22,7 @@ bucket_name = "vooruit-market-data"
 
 # Preview deployments (non-main branches) use their own D1 and the same bucket.
 [env.preview.vars]
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "306365709801-5pic6fe20na9dn7gg32e7o38k9q0oiaf.apps.googleusercontent.com"
 R2_ACCOUNT_ID = ""
 R2_BUCKET = "vooruit-market-data"
 

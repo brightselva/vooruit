@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["src/main.tsx", "functions/**/*.ts", "scripts/*.mjs", "tests/**/*.ts"],
-  "project": ["src/**/*.{ts,tsx,css}", "functions/**/*.ts", "scripts/*.mjs", "tests/**/*.ts"],
+  "project": ["src/**/*.{ts,tsx,css}", "tools/**/*.ts", "functions/**/*.ts", "scripts/*.mjs", "tests/**/*.ts"],
   "ignoreIssues": {
     "src/ui/primitives/**": ["exports", "types"]
   }

@@ -33,10 +33,20 @@ export default mergeConfig(
       ],
       coverage: {
         provider: 'v8',
-        include: ['src/**/*.{ts,tsx}', 'functions/**/*.ts'],
-        exclude: ['**/*.test.{ts,tsx}', '**/test-utils.tsx', 'src/main.tsx', 'src/app/gallery/**'],
-        // Testing strategy §2: ≥ 90% on the pure core and the API library.
-        thresholds: { 'src/core/**': strict, 'functions/_lib/**': strict },
+        include: ['src/**/*.{ts,tsx}', 'functions/**/*.ts', 'tools/**/*.ts'],
+        exclude: [
+          '**/*.test.{ts,tsx}',
+          '**/test-utils.{ts,tsx}',
+          'src/main.tsx',
+          'src/app/gallery/**',
+          'tools/**/cli.ts',
+        ],
+        // Testing strategy §2: ≥ 90% on the pure core and the API library, ≥ 80% on the pipeline.
+        thresholds: {
+          'src/core/**': strict,
+          'functions/_lib/**': strict,
+          'tools/**': { lines: 80, branches: 80, functions: 80, statements: 80 },
+        },
       },
     },
   }),

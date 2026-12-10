@@ -55,9 +55,9 @@ E00-S03 (licence, LB-1) ──────────────────�
 
 | Epic | Title | Phase | Window | Status | Tasks done |
 |---|---|---|---|---|---|
-| E00 | Project foundation, accounts and licence | 0 | 9 – 16 Dec | IN PROGRESS | 11 / 23 |
+| E00 | Project foundation, accounts and licence | 0 | 9 – 16 Dec | IN PROGRESS | 12 / 23 |
 | E01 | Tooling, skeleton, deploy and design system | 1 | Wk 1–2 | IN PROGRESS | 21 / 22 |
-| E02 | Market data pipeline | 1 | Wk 1 | TODO | 0 / 16 |
+| E02 | Market data pipeline | 1 | Wk 1 | IN PROGRESS | 11 / 17 |
 | E03 | Authentication (Google + Workers + D1) | 1 | Wk 2 | TODO | 0 / 17 |
 | E04 | Data delivery in the app | 1 | Wk 2 | TODO | 0 / 9 |
 | E05 | Charting | 1 | Wk 2 | TODO | 0 / 14 |
@@ -115,7 +115,7 @@ Owner steps for everything still open: **[E00-OWNER-SETUP-GUIDE](E00-OWNER-SETUP
 | E00-S02-T04 | 👤 Create D1 databases `vooruit-db` and `vooruit-db-preview`. Share their IDs. | owner | TODO |
 | E00-S02-T05 | 👤 Create Pages project `vooruit` linked to GitHub `brightselva/vooruit` (prod branch `main`) | owner | TODO |
 | E00-S02-T06 | 👤 GitHub push access: add `BrightSelvaKumaran` as collaborator **or** `gh auth login` with a fine-grained PAT (vooruit only, Contents R/W, ≤ 90 days) | owner | DONE |
-| E00-S02-T07 | 👤 Google Cloud project + OAuth **Web client ID** (origins: localhost:5173, localhost:8788, preview alias, prod). Consent screen with email/profile only. | owner | TODO |
+| E00-S02-T07 | 👤 Google Cloud project + OAuth **Web client ID** (origins: localhost:5173, localhost:8788, preview alias, prod). Consent screen with email/profile only. Client ID recorded 2026-12-10 in `wrangler.toml` and `.env.example`; the owner still confirms the authorised origins include the final Pages URL. | owner | DONE |
 | E00-S02-T08 | 👤 Create GA4 property + web stream. Share the **Measurement ID**. | owner | TODO |
 | E00-S02-T09 | 👤 Generate `SESSION_SECRET` (≥ 32 random bytes) and set it as a Pages secret (prod + preview) | owner | TODO |
 
@@ -187,42 +187,43 @@ Reqs: UX-01…14 · Spec: [UI-DESIGN-SYSTEM](../specs/UI-DESIGN-SYSTEM.md)
 | E01-S04-T08 | Skeleton set + chart ghost-candle skeleton + segmented data-progress loader (M-12) | feature | DONE |
 | E01-S04-T09 | Reduced-motion handling + Settings toggle. `/__ui` gallery (excluded from prod) with tests. | feature | DONE |
 
-### E02 — Market data pipeline · `TODO`
+### E02 — Market data pipeline · `IN PROGRESS` (11 / 17 tasks; the rest wait on the owner: T06, T09, the R2 steps and the licence)
 Depends on: — (upload needs E00-S02-T02/T03) · Reqs: DATA-01, DATA-04, DATA-08/09 · Spec: [MARKET-DATA-SPECIFICATION](../specs/MARKET-DATA-SPECIFICATION.md)
 
-#### E02-S01 — Parse, validate and normalise · `TODO`
+#### E02-S01 — Parse, validate and normalise · `IN PROGRESS` (acceptance met on the real data, see [R-008](PROJECT-SUMMARY.md); T07/T08 are release gates that wait on the owner)
 *As the product, we need trustworthy UTC bars so that every chart and trade is correct.*
 **Acceptance:** all 18 CSVs pass V-01…V-08. T-TZ-1/T-TZ-2 pass. The quality report lists gaps by class.
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E02-S01-T01 | Streaming MT5 CSV parser (`tools/data-pipeline`) | feature | TODO |
-| E02-S01-T02 | Hard validation rules V-01…V-08 + soft rules Q-01…Q-04 (shared code in `src/core/market-data/normalise`) | feature | TODO |
-| E02-S01-T03 | Server time (NY+7h) → UTC conversion + automated tests T-TZ-1…T-TZ-5 | feature | TODO |
-| E02-S01-T04 | Gap classification + per-instrument quality report JSON incl. spread statistics (T-SPREAD) | feature | TODO |
-| E02-S01-T05 | Instrument metadata module. Verify metal contract sizes against the demo server's symbol specifications. | feature | TODO |
+| E02-S01-T01 | Streaming MT5 CSV parser (`tools/data-pipeline`) | feature | DONE |
+| E02-S01-T02 | Hard validation rules V-01…V-08 + soft rules Q-01…Q-04 (shared code in `src/core/market-data/normalise`) | feature | DONE |
+| E02-S01-T03 | Server time (NY+7h) → UTC conversion + automated tests T-TZ-1…T-TZ-5 | feature | DONE |
+| E02-S01-T04 | Gap classification + per-instrument quality report JSON incl. spread statistics (T-SPREAD) | feature | DONE |
+| E02-S01-T05 | Instrument metadata module. Verify metal contract sizes against the demo server's symbol specifications. (Module done; the verification moved to owner task T09.) | feature | DONE |
 | E02-S01-T06 | 👤 (Optional) Re-export so all instruments end on the same date | owner | TODO |
-| E02-S01-T07 | Independent timezone reference check (T-TZ-REF): sample ≥ 20 converted bars across seasons and DST weeks against an independent UTC-stamped source. **Release gate.** | test | TODO |
-| E02-S01-T08 | Capture the demo server operator's documented server-time convention (URL + date) in the quality report | docs | TODO |
+| E02-S01-T07 | Independent timezone reference check (T-TZ-REF): sample ≥ 20 converted bars across seasons and DST weeks against an independent UTC-stamped source. **Release gate.** | test | BLOCKED (needs an independent UTC-stamped reference file from the owner) |
+| E02-S01-T08 | Capture the demo server operator's documented server-time convention (URL + date) in the quality report | docs | BLOCKED (needs the operator name, E00-S03-T03) |
+| E02-S01-T09 | 👤 Verify the metal contract sizes (XAUUSD 100 oz, XAGUSD 5,000 oz) in MT5 → Market Watch → Symbols → Specification and tell the assistant (split out of T05, which built the metadata module; ISS-004) | owner | TODO |
 
-#### E02-S02 — Encode and publish · `TODO`
+#### E02-S02 — Encode and publish · `IN PROGRESS` (everything is built and verified locally; the R2 publish waits on E00-S02-T02/T03 and E00-S03)
 **Acceptance:** 144 quarterly VBAR partitions + manifest are in R2 under `datasets/2026.12.1/`. `data:verify` passes. Round-trip is lossless.
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E02-S02-T01 | VBAR v1 encoder/decoder in `src/core/market-data/vbar.ts` + round-trip property tests | feature | TODO |
-| E02-S02-T02 | Quarterly partitioner, gzip, sha256 | feature | TODO |
-| E02-S02-T03 | Manifest generator + Zod schema `src/core/schema/manifest.ts` | feature | TODO |
-| E02-S02-T04 | `data:verify` command (re-decode, recheck, T-COV) | feature | TODO |
-| E02-S02-T05 | `data:upload` to R2 + `datasets/current.json` + T-SHA. **Blocked for real data until E00-S03 clears publication.** | feature | TODO |
-| E02-S02-T06 | R2 CORS config (GET from app origins) | chore | TODO |
-| E02-S02-T07 | **Synthetic** fixture dataset for tests (generated, 2 instruments × 1 quarter, realistic gaps). Never derived from licensed or demo data, because the repo is public. | chore | TODO |
+| E02-S02-T01 | VBAR v1 encoder/decoder in `src/core/market-data/vbar.ts` + round-trip property tests | feature | DONE |
+| E02-S02-T02 | Quarterly partitioner, gzip, sha256 | feature | DONE |
+| E02-S02-T03 | Manifest generator + Zod schema `src/core/schema/manifest.ts` | feature | DONE |
+| E02-S02-T04 | `data:verify` command (re-decode, recheck, T-COV) | feature | DONE |
+| E02-S02-T05 | `data:upload` to R2 + `datasets/current.json` + T-SHA. **Blocked for real data until E00-S03 clears publication.** | feature | BLOCKED (command built and tested against a mock R2; real upload needs E00-S02-T02/T03 and a cleared licence, E00-S03) |
+| E02-S02-T06 | R2 CORS config (GET from app origins) | chore | BLOCKED (rules in `tools/data-pipeline/r2-cors.json`; applying them needs the bucket, E00-S02-T02) |
+| E02-S02-T07 | **Synthetic** fixture dataset for tests (generated, 2 instruments × 1 quarter, realistic gaps). Never derived from licensed or demo data, because the repo is public. | chore | DONE |
 
-#### E02-S03 — Measure and decide · `TODO`
+#### E02-S03 — Measure and decide · `DONE`
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E02-S03-T01 | Measure partition sizes and decode time. Record whether VBAR v2 (delta encoding) is needed. | spike | TODO |
+| E02-S03-T01 | Measure partition sizes and decode time. Record whether VBAR v2 (delta encoding) is needed. | spike | DONE |
 
 ### E03 — Authentication (Google + Workers + D1) · `TODO`
 Depends on: E01, E00-S02-T04/T07/T09 · Reqs: AUTH-01…10, NFR-10 · Spec: [SECURITY §3](../architecture/SECURITY.md#3-authentication)

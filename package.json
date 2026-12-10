@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "imports": {
+    "#core/*": "./src/core/*"
+  },
   "engines": {
     "node": ">=22"
   },
@@ -18,12 +21,17 @@
     "knip": "knip",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:unit": "vitest run --project unit --project dom --coverage --coverage.include=src/**/*.{ts,tsx}",
+    "test:unit": "vitest run --project unit --project dom --coverage --coverage.include=src/**/*.{ts,tsx} --coverage.include=tools/**/*.ts",
     "test:api": "vitest run --project api --coverage --coverage.include=functions/**/*.ts",
     "test:e2e": "playwright test",
     "size": "size-limit",
     "check:bundle": "node scripts/assert-prod-bundle.mjs",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run knip && npm run test:unit && npm run test:api"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run knip && npm run test:unit && npm run test:api",
+    "data:build": "node tools/data-pipeline/src/cli.ts build",
+    "data:verify": "node tools/data-pipeline/src/cli.ts verify",
+    "data:upload": "node tools/data-pipeline/src/cli.ts upload",
+    "data:measure": "node tools/data-pipeline/src/cli.ts measure",
+    "data:synth": "node tools/data-pipeline/src/cli.ts synth"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -33,6 +41,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@number-flow/react": "^0.6.2",
     "@tanstack/react-virtual": "^3.14.34",
+    "aws4fetch": "^1.0.20",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.89.0",
@@ -43,6 +52,7 @@
     "react-router": "^8.5.4",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
@@ -65,6 +75,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "fast-check": "^4.11.0",
     "globals": "^17.15.0",
     "jsdom": "^29.1.1",
     "knip": "^6.55.0",

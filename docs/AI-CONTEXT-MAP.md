@@ -1,7 +1,7 @@
 # Vooruit — AI Context Map (START HERE)
 
 > The entry point for any AI assistant or new contributor. Read this file first and then **only** the files your task needs. Don't scan the whole codebase to understand the project.
-> Keep this file short (< 200 lines). It routes to other files and does not copy them. Last updated: 2026-12-10.
+> Keep this file short (< 200 lines). It routes to other files and does not copy them. Last updated: 2026-12-10 (after E02).
 
 ## 1. The project in 6 lines
 
@@ -39,7 +39,7 @@
 2. **Latest run and open issues:** the top of [PROJECT-SUMMARY](lifecycle/PROJECT-SUMMARY.md)
 3. **Latest task timings:** the bottom of [TASK-LOG](lifecycle/TASK-LOG.md)
 
-Snapshot on 2026-12-10: docs baseline done (E00-S01). **E01 built** on branch `feat/E01-tooling-skeleton`: app shell, tooling, CI workflow, Pages config + `/api/health`, design system and motion patterns (21/22 tasks; deploy check waits on owner setup E00-S02). Still waiting on the data licence (E00-S03). Next build work: **E02** (data pipeline) and **E03** (auth, after E00-S02).
+Snapshot on 2026-12-10: docs baseline done (E00-S01). **E01 built** on `feat/E01-tooling-skeleton` ([PR #4](https://github.com/brightselva/vooruit/pull/4), 21/22 tasks; deploy check waits on owner setup E00-S02). **E02 built** on `feat/E02-data-pipeline` (11/17 tasks): the real MT5 export builds, verifies and measures locally into 144 VBAR partitions (`.data-out/`, git-ignored, never published). Waiting on the owner: R2 bucket/tokens, the data licence (E00-S03, blocks the real upload), metal contract sizes, a timezone reference file. The Google client ID is configured (`wrangler.toml`, `.env.example`). Next build work: **E03** (auth, needs D1 ids and `SESSION_SECRET` from E00-S02), **E05/E07** (charting, engine; the Bar types and decoder exist).
 
 ## 4. How to execute work
 
@@ -55,13 +55,13 @@ When asked to **"execute E07"**, **"execute E07-S02"** or **"execute E07-S02-T03
 |---|---|---|
 | App shell, routing, guards | `src/app/` | Architecture §5 |
 | Features (auth, session, chart, replay, trading, analytics, export, settings, telemetry, help) | `src/features/<name>/` | Requirements §2 |
-| **Pure core** (engine, market-data, analytics, schema). No React/DOM. | `src/core/` | Engine spec, data spec |
+| **Pure core** (engine, market-data, analytics, schema, `result.ts`). No React/DOM. `market-data/` and `schema/manifest.ts` exist; engine and analytics start in E07/E09. | `src/core/` | Engine spec, data spec |
 | Web Workers (data decode; P3 engine) | `src/workers/` | Architecture §5 |
 | API client, IndexedDB (Dexie), GA wrapper | `src/services/` | Architecture §4 rules |
 | Shared UI: theme tokens, shadcn primitives, motion patterns M-01…M-12 (gallery at `/__ui` in dev) | `src/ui/` | UI design system |
 | API (Pages Functions) | `functions/api/`, `functions/_lib/` | Architecture §6, Security §3–4 |
 | D1 migrations | `migrations/` | Architecture §7.1 |
-| Data pipeline CLI | `tools/data-pipeline/` | Data spec §2–9 |
+| Data pipeline CLI (`data:build`, `data:verify`, `data:upload`, `data:measure`, `data:synth`). Imports shared core code as `#core/…`. | `tools/data-pipeline/` | Data spec §2–9 |
 | E2E tests (smoke on the prod build, gallery on dev), lint-boundary tests | `tests/e2e/`, `tests/lint/` | Testing §5 |
 | CI | `.github/workflows/ci.yml` | Testing §9 |
 | Cloudflare config | `wrangler.toml`, `public/_routes.json`, `public/_headers` | Architecture §8 |

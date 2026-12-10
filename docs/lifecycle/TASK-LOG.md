@@ -55,3 +55,20 @@
 | 44 | E01 | chore | R-007 | 2026-12-10 17:57:37 | 2026-12-10 17:58:30 | ~1m | DONE | [PR #4](https://github.com/brightselva/vooruit/pull/4) | Branch pushed and PR opened on the owner instruction. End time approximate (PR created right after the push). |
 | 45 | E01-S02-T03 [BUG] | bug | R-007 | 2026-12-10 18:00:00 | 2026-12-10 18:06:00 | ~6m | DONE | `package-lock.json` | ISS-016: `npm ci` failed on Linux (lockfile missing `@emnapi/*`). Regenerated lockfile; check, build, size, e2e re-run green locally. Times approximate (from the surrounding `date` calls). |
 | 46 | E01-S02-T03 [BUG] | bug | R-007 | 2026-12-10 17:58:10 | 2026-12-10 18:01:16 | ~3m | DONE | Commit `4d217a8` | Correction to row 45: real window is from the PR-log commit (`date` 17:58:10) to the fix commit (`date` 18:01:16); row 45 times were wrong. |
+| 47 | E00-S02-T07 | owner | R-008 | — | 2026-12-10 (before 18:17) | — | DONE | `wrangler.toml`, `.env.example`, PROJECT-SUMMARY §Config | Owner created the Google OAuth Web client and gave the client ID in chat. Recorded here. Authorised origins not verified by the assistant. |
+| 48 | E02 | — | R-008 | 2026-12-10 18:17:03 | 2026-12-10 18:38:57 IST | — | PARTIAL | Branch `feat/E02-data-pipeline` | Whole-epic window. Tasks ran interleaved (shared core modules), so the rows below have no own times. 11/17 DONE. |
+| 49 | E02-S01-T01 | feature | R-008 | — | — | — | DONE | `tools/data-pipeline/src/files.ts`, `src/core/market-data/normalise/mt5-row.ts` | Streams 13M rows; whole real build 42 s |
+| 50 | E02-S01-T02 | feature | R-008 | — | — | — | DONE | `normalise/{mt5-row,series,soft-rules}.ts`, `bars.ts` | V-01…V-09 (V-09 in build), Q-01…Q-04 (Q-04 = missing gaps) |
+| 51 | E02-S01-T03 | feature | R-008 | — | — | — | DONE | `timezone.ts`, `tools/data-pipeline/src/tz-checks.ts` | T-TZ-3/4 definitions tightened after the first real run (ISS-018) |
+| 52 | E02-S01-T04 | feature | R-008 | — | — | — | DONE | `normalise/{gaps,spread-stats}.ts`, `quality/<SYMBOL>.json` | Classifier fixed from the real listing (ISS-019). Spread table reproduces spec §1.3. |
+| 53 | E02-S01-T05 | feature | R-008 | — | — | — | DONE | `instruments.ts` | Module only. Contract-size check split into owner task T09 (D-36). |
+| 54 | E02-S01-T07 | test | R-008 | — | — | — | BLOCKED | — | Needs an independent UTC-stamped reference file from the owner |
+| 55 | E02-S01-T08 | docs | R-008 | — | — | — | BLOCKED | — | Needs the operator name (E00-S03-T03) |
+| 56 | E02-S02-T01 | feature | R-008 | — | — | — | DONE | `vbar.ts`, `vbar.test.ts` | Round-trip property tests with fast-check |
+| 57 | E02-S02-T02 | feature | R-008 | — | — | — | DONE | `partition.ts`, `build.ts` | 144 partitions, gzip 9, sha256 |
+| 58 | E02-S02-T03 | feature | R-008 | — | — | — | DONE | `src/core/schema/manifest.ts`, `build.ts` | Zod-validated on write and on verify |
+| 59 | E02-S02-T04 | feature | R-008 | — | — | — | DONE | `tools/data-pipeline/src/verify.ts` | Tamper test found a crash on corrupt gzip (ISS-020), fixed |
+| 60 | E02-S02-T05 | feature | R-008 | — | — | — | BLOCKED | `tools/data-pipeline/src/upload.ts` | Built and tested against a mock R2 (aws4fetch). Needs the bucket and tokens and a cleared licence (ISS-017). |
+| 61 | E02-S02-T06 | chore | R-008 | — | — | — | BLOCKED | `tools/data-pipeline/r2-cors.json` | Rules written. Applying needs the bucket. |
+| 62 | E02-S02-T07 | chore | R-008 | — | — | — | DONE | `synthetic.ts`, `tools/data-pipeline/src/synth.ts` | Seeded, 2 instruments × 2024-Q1, news spikes so T-TZ has events |
+| 63 | E02-S03-T01 | spike | R-008 | — | — | — | DONE | `tools/data-pipeline/src/measure.ts` | Decode median 9.7 ms, max 33.7 ms; v2 saves 60 % bytes; decision: v1 stays (D-31) |

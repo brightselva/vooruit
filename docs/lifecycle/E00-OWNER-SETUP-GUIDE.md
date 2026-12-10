@@ -123,6 +123,8 @@ Each shows an **Access Key ID** and **Secret Access Key** once. Save both pairs 
 
 **Share:** Client ID.
 
+✅ **Done 2026-12-10** (client ID recorded in `wrangler.toml` and `.env.example`). Before launch, check the authorised JavaScript origins include the final `*.pages.dev` URL.
+
 ## 7. Google Analytics 4 (E00-S02-T08)
 
 1. **analytics.google.com → Admin → Create → Account** "Vooruit" → **Property** "Vooruit", time zone India, currency USD → business details → **Create**.
