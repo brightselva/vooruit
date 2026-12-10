@@ -22,6 +22,7 @@
 | ISS-013 | R-007 | API tests run in plain Node, not `@cloudflare/vitest-pool-workers` (testing strategy §2): the pool needs Vitest 4, the repo uses Vitest 5. Fine for `/api/health`; D1/R2 tests need the pool. | E03-S01-T08 | Open |
 | ISS-014 | R-007 | Smoke test found Vite inlining small font files as `data:` URIs, which the CSP (no `font-src`) blocks. Fixed with `build.assetsInlineLimit: 0`; the CSP is unchanged. | E01-S03-T01 | Resolved |
 | ISS-015 | R-007 | `wrangler.toml` has placeholder D1 ids (`00000000-…`). Replace them with the real ids before the first Pages deploy. | E00-S02-T04, E01-S03-T04 | Open |
+| ISS-016 | R-007 | First CI run on PR #4: `npm ci` failed on Linux because the lockfile made on macOS missed the `@emnapi/*` peers of optional wasm packages (`api` job). Fixed by regenerating `package-lock.json` from scratch; all local checks re-run green. | E01-S02-T03 | Resolved (pending green CI) |
 | ISS-006 | R-002 | Confirm slide direction M-07 (owner asked forward = left → right; the common convention is the opposite). Validate in the usability test. | E12-S03-T04 | Open |
 
 ## Configuration register (non-secret values only)
