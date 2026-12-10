@@ -1,0 +1,9 @@
+dist
+coverage
+playwright-report
+test-results
+.wrangler
+package-lock.json
+# Docs keep their hand-formatted tables.
+*.md
+.claude

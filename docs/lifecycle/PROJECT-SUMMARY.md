@@ -17,6 +17,11 @@
 | ISS-008 | R-004 | Engine: slippage sign was wrong for sell-side gap fills. Historical spread is mostly zero (per-bar minimum). Commission default was presented too broadly. Risk sizing ignored costs. | Engine §4.1, §4.2, §5.2, §5.3 · E07-S01-T02/T04 | Resolved in docs |
 | ISS-009 | R-004 | Timezone conversion relied on one evidence type | Data spec §3.1 · E02-S01-T07 (independent reference, release gate), E02-S01-T08 (broker statement) | Partly resolved: 5 checks pass, 2 to do |
 | ISS-010 | R-005 | 6 commits on `main` (2d96435…2ba95db) are authored by the `BrightSelvaKumaran` identity (old global git email). It was never a collaborator, but GitHub lists it as a contributor. Fixing it means rewriting history and force-pushing `main`. | Owner decision | **Resolved** in R-006: `main` force-pushed by the owner (`2ba95db` → `eaffd9a`). Old branches deleted on GitHub. |
+| ISS-011 | R-007 | E01-S02 acceptance needs a real GitHub Actions run, which needs the branch pushed and a PR opened. Not done without the owner's go-ahead. | E01-S02 | Open |
+| ISS-012 | R-007 | Toolchain constraints: TypeScript pinned to 6.0.x (typescript-eslint supports < 6.1; TS 7 is latest). ESLint 10 with an `overrides` entry for `eslint-plugin-jsx-a11y` (it declares ESLint ≤ 9; ESLint 9 is end-of-life). `eslint-plugin-import-x` replaces `eslint-plugin-import` (no ESLint 10 support); same `no-restricted-paths` rule. | Dependabot (weekly) | Open (watch) |
+| ISS-013 | R-007 | API tests run in plain Node, not `@cloudflare/vitest-pool-workers` (testing strategy §2): the pool needs Vitest 4, the repo uses Vitest 5. Fine for `/api/health`; D1/R2 tests need the pool. | E03-S01-T08 | Open |
+| ISS-014 | R-007 | Smoke test found Vite inlining small font files as `data:` URIs, which the CSP (no `font-src`) blocks. Fixed with `build.assetsInlineLimit: 0`; the CSP is unchanged. | E01-S03-T01 | Resolved |
+| ISS-015 | R-007 | `wrangler.toml` has placeholder D1 ids (`00000000-…`). Replace them with the real ids before the first Pages deploy. | E00-S02-T04, E01-S03-T04 | Open |
 | ISS-006 | R-002 | Confirm slide direction M-07 (owner asked forward = left → right; the common convention is the opposite). Validate in the usability test. | E12-S03-T04 | Open |
 
 ## Configuration register (non-secret values only)
@@ -32,6 +37,57 @@ Filled in as owner tasks finish. **Never write secrets here.**
 | Google OAuth Web client ID | — | E00-S02-T07 |
 | GA4 Measurement ID | — | E00-S02-T08 |
 | Live dataset version | — (planned `2026.12.1`) | E02-S02-T05 |
+
+---
+
+## R-007 — Tooling, skeleton, deploy config and design system (E01)
+
+| | |
+|---|---|
+| Scope executed | E01 (all 4 stories, 22 tasks) |
+| Start | 2026-12-10 17:29:00 IST (orientation); implementation from 17:31:46 |
+| End | 2026-12-10 17:55:22 IST (all local checks green) |
+| Branch | `feat/E01-tooling-skeleton` (committed locally, **not pushed**) |
+| Outcome | ✅ 21 / 22 tasks DONE. E01-S03-T04 (verify preview/production deploys) **BLOCKED** on owner setup (Pages project E00-S02-T05, D1 ids E00-S02-T04). E01-S02 waits for its first GitHub Actions run (ISS-011). |
+
+### What was built
+- **E01-S01 skeleton:** Vite 8 + React 19 + TypeScript 6 (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`). Tailwind v4 with the Vooruit tokens. React Router 8 data router with a `public` group (login, privacy, terms) and a `protected` group (workspace, settings); E03-S02-T03 adds the session loader to the protected group. Layout shell: header, collapsible side nav (M-10), workspace placeholders, account bar with the "simulated" notice. ESLint 10 (typescript-eslint strict type-checked, jsx-a11y strict, react-hooks 7, import-x). Architecture §4 boundaries are enforced and proven by `tests/lint/boundaries.test.ts`. Prettier, knip. Folder structure from architecture §4 with a README in every folder.
+- **E01-S02 tests and CI:** Vitest 5 projects `unit` (node), `dom` (jsdom) and `api`, with ≥ 90% thresholds on `src/core/**` and `functions/_lib/**`. Playwright: `smoke` against the production build on `wrangler pages dev` (shell, SPA fallback, `/api/health`, JSON 404, security headers, gallery absent) and `gallery` against Vite dev. `.github/workflows/ci.yml` with `quality`, `secrets` (gitleaks), `api` and `e2e` jobs; size-limit, `npm audit --omit=dev --audit-level=high` and a production-bundle check. Dependabot weekly.
+- **E01-S03 Cloudflare:** `wrangler.toml` (`DB`, `DATA`, preview env), `public/_routes.json` (Functions only on `/api/*`), `public/_headers` (SECURITY §8 verbatim + immutable `/assets/*`). `GET /api/health`, `_lib/http.ts` (JSON + standard error shape), `_middleware.ts` (uncaught → 500, no PII in logs), `[[path]].ts` (JSON 404 for unknown API routes). `.dev.vars.example`, `dev:api` and `preview` scripts, README "Local development".
+- **E01-S04 design system:** 11 shadcn primitives restyled through tokens (Tabs and Sheet rebuilt on Motion). Motion layer in `src/ui/motion`: tokens, `MotionProvider`/`LayoutMotion`, the in-app motion setting, and all patterns M-01…M-12 (names in [UI design system §5](../specs/UI-DESIGN-SYSTEM.md#5-implementation-map)). Settings page with the motion toggle. Dev-only `/__ui` gallery.
+
+### Verification (local, 2026-12-10)
+| Check | Result |
+|---|---|
+| `npm run check` (format, lint, typecheck, knip, unit + dom + api tests with coverage gates) | ✅ 65 tests pass |
+| `npm run build` + `npm run size` | ✅ initial JS **196.4 KB gz** of 300 KB (domMax lazy chunk 16.8 KB gz) |
+| `npm run check:bundle` | ✅ no gallery code in `dist/` |
+| `npm run test:e2e` (Chromium) | ✅ 23 pass (6 smoke, 17 gallery incl. both reduced-motion modes) |
+| `npm audit --omit=dev --audit-level=high` | ✅ 0 vulnerabilities |
+| Browser check of `/` and `/__ui` | ✅ shell renders, no console errors; tab highlighter `layoutId` animation runs |
+| GitHub Actions, gitleaks, Cloudflare deploys | ⏳ not run (branch not pushed; ISS-011, E01-S03-T04) |
+
+### New dependencies (engineering standards §6)
+All runtime packages are from the approved set (UI design system §1, architecture §3): `react`, `react-dom`, `react-router` (the router the skeleton task asks for), `radix-ui` and `class-variance-authority`/`clsx`/`tailwind-merge` (shadcn), `motion`, `@number-flow/react`, `@dnd-kit/*`, `sonner`, `lucide-react`, `@tanstack/react-virtual`, `zustand`, and `@fontsource-variable/inter` + `jetbrains-mono` (self-hosted fonts from design system §2.2, so the CSP needs no font host). Dev tools are those named in engineering standards §5 and testing strategy §2, plus `wrangler`.
+
+### Process note
+Tasks ran interleaved (shared config files), so TASK-LOG records the E01 window as one timed row and the individual task rows without their own start/end times.
+
+### Decisions
+| # | Decision |
+|---|---|
+| D-23 | Toolchain: Vite 8, React 19, TypeScript 6.0 (pinned, ISS-012), ESLint 10, Vitest 5, Playwright, React Router 8 (data router), Motion 15, wrangler 4. |
+| D-24 | Tailwind `accent` = Vooruit neon purple. shadcn hover backgrounds are re-pointed to `surface-2`; `muted` = `surface-2`, `muted-foreground` = text-muted. |
+| D-25 | Initial bundle carries Motion `domAnimation` only. `LayoutMotion` loads `domMax` (layout, `layoutId`, drag) as a lazy chunk for screens that need it (app shell, gallery). |
+| D-26 | The motion setting (`system` / `reduce` / `full`) maps to Motion `reducedMotion` (`user` / `always` / `never`) and to `<html data-motion>`, which the CSS-only patterns read. Stored in localStorage until Dexie (E10-S02-T03). |
+| D-27 | `build.assetsInlineLimit: 0` keeps every asset a same-origin file, so SECURITY §8's CSP stays as written (ISS-014). |
+| D-28 | Unknown `/api/*` paths return a JSON 404 (catch-all route) instead of the SPA's index.html. Uncaught Function errors become `{error: {code: 'INTERNAL'}}` 500s. |
+| D-29 | Gallery Playwright checks are behavioural and run under both `prefers-reduced-motion` values. Pixel baselines wait until they can be generated on the CI image. |
+
+### Follow-ups
+- Owner: push the branch and open a PR to run CI for the first time (ISS-011).
+- Owner: E00-S02-T04/T05, then replace the D1 ids in `wrangler.toml` and run E01-S03-T04 (ISS-015).
+- E03-S01-T08 [CHANGE] (Workers test pool), E10-S02-T03 [CHANGE] (motion setting to Dexie).
 
 ---
 

@@ -1,7 +1,7 @@
 # Vooruit — AI Context Map (START HERE)
 
 > The entry point for any AI assistant or new contributor. Read this file first and then **only** the files your task needs. Don't scan the whole codebase to understand the project.
-> Keep this file short (< 200 lines). It routes to other files and does not copy them. Last updated: 2026-12-09.
+> Keep this file short (< 200 lines). It routes to other files and does not copy them. Last updated: 2026-12-10.
 
 ## 1. The project in 6 lines
 
@@ -29,6 +29,7 @@
 | **See what to build next and its status** (epics → stories → tasks) | [lifecycle/LIFECYCLE-SUMMARY.md](lifecycle/LIFECYCLE-SUMMARY.md) |
 | See what happened in previous runs (changes, issues, decisions) | [lifecycle/PROJECT-SUMMARY.md](lifecycle/PROJECT-SUMMARY.md) |
 | See per-task timing and notes | [lifecycle/TASK-LOG.md](lifecycle/TASK-LOG.md) |
+| Run the app, tests and checks locally | [../README.md](../README.md#local-development) |
 | Guide the owner through account, secret and licence setup (E00) | [lifecycle/E00-OWNER-SETUP-GUIDE.md](lifecycle/E00-OWNER-SETUP-GUIDE.md) |
 | Read the original idea (historical, superseded by the docs above) | [../vision/PROJECT_IDEA.md](../vision/PROJECT_IDEA.md) |
 
@@ -38,7 +39,7 @@
 2. **Latest run and open issues:** the top of [PROJECT-SUMMARY](lifecycle/PROJECT-SUMMARY.md)
 3. **Latest task timings:** the bottom of [TASK-LOG](lifecycle/TASK-LOG.md)
 
-Snapshot on 2026-12-09: docs baseline done (E00-S01). No application code yet. Waiting on owner setup (E00-S02) and the data licence (E00-S03). Next build work: **E01** and **E02**.
+Snapshot on 2026-12-10: docs baseline done (E00-S01). **E01 built** on branch `feat/E01-tooling-skeleton`: app shell, tooling, CI workflow, Pages config + `/api/health`, design system and motion patterns (21/22 tasks; deploy check waits on owner setup E00-S02). Still waiting on the data licence (E00-S03). Next build work: **E02** (data pipeline) and **E03** (auth, after E00-S02).
 
 ## 4. How to execute work
 
@@ -48,7 +49,7 @@ When asked to **"execute E07"**, **"execute E07-S02"** or **"execute E07-S02-T03
 3. Times always come from `date "+%Y-%m-%d %H:%M:%S %Z"`.
 4. Update **LIFECYCLE-SUMMARY** (status), **TASK-LOG** (per task) and **PROJECT-SUMMARY** (per run). Commit with the IDs in the message.
 
-## 5. Code map (planned; updated as folders are created)
+## 5. Code map (each folder has a README)
 
 | Area | Folder | Spec |
 |---|---|---|
@@ -57,11 +58,12 @@ When asked to **"execute E07"**, **"execute E07-S02"** or **"execute E07-S02-T03
 | **Pure core** (engine, market-data, analytics, schema). No React/DOM. | `src/core/` | Engine spec, data spec |
 | Web Workers (data decode; P3 engine) | `src/workers/` | Architecture §5 |
 | API client, IndexedDB (Dexie), GA wrapper | `src/services/` | Architecture §4 rules |
-| Shared UI components | `src/ui/` | — |
+| Shared UI: theme tokens, shadcn primitives, motion patterns M-01…M-12 (gallery at `/__ui` in dev) | `src/ui/` | UI design system |
 | API (Pages Functions) | `functions/api/`, `functions/_lib/` | Architecture §6, Security §3–4 |
 | D1 migrations | `migrations/` | Architecture §7.1 |
 | Data pipeline CLI | `tools/data-pipeline/` | Data spec §2–9 |
-| E2E tests | `tests/e2e/` | Testing §5 |
+| E2E tests (smoke on the prod build, gallery on dev), lint-boundary tests | `tests/e2e/`, `tests/lint/` | Testing §5 |
+| CI | `.github/workflows/ci.yml` | Testing §9 |
 | Cloudflare config | `wrangler.toml`, `public/_routes.json`, `public/_headers` | Architecture §8 |
 
 ## 6. Rules that must not be broken

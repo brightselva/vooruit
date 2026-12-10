@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Initial JS (entry + runtime, NFR-03)",
+    "path": ["dist/assets/index-*.js", "dist/assets/rolldown-runtime-*.js"],
+    "limit": "300 KB",
+    "gzip": true
+  }
+]

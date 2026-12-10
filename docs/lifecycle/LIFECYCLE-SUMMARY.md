@@ -56,16 +56,16 @@ E00-S03 (licence, LB-1) ──────────────────�
 | Epic | Title | Phase | Window | Status | Tasks done |
 |---|---|---|---|---|---|
 | E00 | Project foundation, accounts and licence | 0 | 9 – 16 Dec | IN PROGRESS | 11 / 23 |
-| E01 | Tooling, skeleton, deploy and design system | 1 | Wk 1–2 | TODO | 0 / 22 |
+| E01 | Tooling, skeleton, deploy and design system | 1 | Wk 1–2 | IN PROGRESS | 21 / 22 |
 | E02 | Market data pipeline | 1 | Wk 1 | TODO | 0 / 16 |
-| E03 | Authentication (Google + Workers + D1) | 1 | Wk 2 | TODO | 0 / 16 |
+| E03 | Authentication (Google + Workers + D1) | 1 | Wk 2 | TODO | 0 / 17 |
 | E04 | Data delivery in the app | 1 | Wk 2 | TODO | 0 / 9 |
 | E05 | Charting | 1 | Wk 2 | TODO | 0 / 14 |
 | E06 | Replay | 1 | Wk 3 | TODO | 0 / 8 |
 | E07 | Simulation engine | 1 | Wk 3 | TODO | 0 / 12 |
 | E08 | Trading UI | 1 | Wk 4 | TODO | 0 / 7 |
 | E09 | Analytics and results | 1 | Wk 4 | TODO | 0 / 7 |
-| E10 | Sessions, persistence and JSON | 1 | Wk 4 | TODO | 0 / 9 |
+| E10 | Sessions, persistence and JSON | 1 | Wk 4 | TODO | 0 / 10 |
 | E11 | Telemetry and consent | 1 | Wk 5 | TODO | 0 / 5 |
 | E12 | Launch readiness and feedback | 1 | Wk 5 → 31 Jan | TODO | 0 / 16 |
 | E13 | Google Drive sync | 2 | Feb | TODO | stories only |
@@ -135,57 +135,57 @@ Step-by-step: [E00-OWNER-SETUP-GUIDE §3](E00-OWNER-SETUP-GUIDE.md#9-e00-s03--da
 
 ## 4. Phase 1: Core public launch (Access)
 
-### E01 — Tooling, skeleton, deploy and design system · `TODO`
+### E01 — Tooling, skeleton, deploy and design system · `IN PROGRESS`
 Depends on: E00-S02-T05/T06 (deploy only) · Reqs: NFR-03, NFR-09, NFR-14, UX-01…14 · Standards: [ENGINEERING-STANDARDS](../specs/ENGINEERING-STANDARDS.md)
 
-#### E01-S01 — App skeleton · `TODO`
+#### E01-S01 — App skeleton · `DONE`
 *As a developer, I want a clean, enforced project structure so that features stay modular.*
 **Acceptance:** `npm run dev` shows the layout shell. Lint fails on forbidden imports (architecture §4 rules).
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E01-S01-T01 | Scaffold Vite + React 19 + TypeScript (strict) | feature | TODO |
-| E01-S01-T02 | Tailwind CSS v4, design tokens, base layout (header, main, panels) | feature | TODO |
-| E01-S01-T03 | Router with public (login, privacy, terms) and protected route groups | feature | TODO |
-| E01-S01-T04 | ESLint (strict, a11y, `import/no-restricted-paths` boundaries) + Prettier + knip, per ENGINEERING-STANDARDS | chore | TODO |
-| E01-S01-T05 | Create the folder structure from architecture §4, with README stubs | chore | TODO |
+| E01-S01-T01 | Scaffold Vite + React 19 + TypeScript (strict) | feature | DONE |
+| E01-S01-T02 | Tailwind CSS v4, design tokens, base layout (header, main, panels) | feature | DONE |
+| E01-S01-T03 | Router with public (login, privacy, terms) and protected route groups | feature | DONE |
+| E01-S01-T04 | ESLint (strict, a11y, `import/no-restricted-paths` boundaries, via `eslint-plugin-import-x`) + Prettier + knip, per ENGINEERING-STANDARDS | chore | DONE |
+| E01-S01-T05 | Create the folder structure from architecture §4, with README stubs | chore | DONE |
 
-#### E01-S02 — Tests and CI · `TODO`
+#### E01-S02 — Tests and CI · `IN PROGRESS` (all tasks done; acceptance needs the first GitHub Actions run, which needs the branch pushed and a PR)
 **Acceptance:** a PR runs lint, typecheck, unit (with coverage gates), API and Playwright smoke tests in GitHub Actions.
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E01-S02-T01 | Vitest + coverage thresholds (core ≥ 90%) | chore | TODO |
-| E01-S02-T02 | Playwright setup + smoke test | chore | TODO |
-| E01-S02-T03 | GitHub Actions workflow (quality, api, e2e jobs) | chore | TODO |
-| E01-S02-T04 | gitleaks, `npm audit`, size-limit (300 KB gz) in CI | chore | TODO |
+| E01-S02-T01 | Vitest + coverage thresholds (core ≥ 90%) | chore | DONE |
+| E01-S02-T02 | Playwright setup + smoke test | chore | DONE |
+| E01-S02-T03 | GitHub Actions workflow (quality, api, e2e jobs) | chore | DONE |
+| E01-S02-T04 | gitleaks, `npm audit`, size-limit (300 KB gz) in CI | chore | DONE |
 
-#### E01-S03 — Cloudflare deploy · `TODO`
+#### E01-S03 — Cloudflare deploy · `BLOCKED (E01-S03-T04 waits on E00-S02-T04/T05)`
 **Acceptance:** preview and production URLs serve the app. `/api/health` returns 200. Static assets don't invoke Functions.
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E01-S03-T01 | `wrangler.toml` (D1 `DB`, R2 `DATA` bindings), `public/_routes.json`, `public/_headers` | chore | TODO |
-| E01-S03-T02 | Pages Function `GET /api/health` + shared error/HTTP helpers in `functions/_lib` | feature | TODO |
-| E01-S03-T03 | Local dev: `wrangler pages dev` + Vite proxy + `.dev.vars.example`, documented in README | chore | TODO |
-| E01-S03-T04 | Verify preview and production deploys | chore | TODO |
+| E01-S03-T01 | `wrangler.toml` (D1 `DB`, R2 `DATA` bindings), `public/_routes.json`, `public/_headers` | chore | DONE |
+| E01-S03-T02 | Pages Function `GET /api/health` + shared error/HTTP helpers in `functions/_lib` | feature | DONE |
+| E01-S03-T03 | Local dev: `wrangler pages dev` + Vite proxy + `.dev.vars.example`, documented in README | chore | DONE |
+| E01-S03-T04 | Verify preview and production deploys | chore | BLOCKED (needs the Pages project E00-S02-T05 and real D1 ids E00-S02-T04 in `wrangler.toml`) |
 
-#### E01-S04 — Design system and motion foundation · `TODO`
+#### E01-S04 — Design system and motion foundation · `DONE`
 *As a trader, I want a polished, smooth interface so that the app feels fast and easy to follow.*
 Reqs: UX-01…14 · Spec: [UI-DESIGN-SYSTEM](../specs/UI-DESIGN-SYSTEM.md)
 **Acceptance:** the dev-only `/__ui` gallery shows every pattern M-01…M-12 working, interruptible, and correct with reduced motion. The initial bundle stays ≤ 300 KB gz.
 
 | ID | Task | Type | Status |
 |---|---|---|---|
-| E01-S04-T01 | shadcn/ui init (Tailwind v4) + theme tokens (grey black / neon purple / ice white), fonts, base primitives (Button, Input, Tabs, Dialog, Sheet, Tooltip, DropdownMenu, Table, Toast) | feature | TODO |
-| E01-S04-T02 | Motion setup (`LazyMotion`, tokens) + `Button` press (M-01), `TabHighlighter` (M-02), `DirectionalSlide` (M-07), spring panels/side nav (M-10) | feature | TODO |
-| E01-S04-T03 | `AnimatedNumber` with NumberFlow + replay-speed guard (M-03) | feature | TODO |
-| E01-S04-T04 | `ExpandingCard` (M-04) and `ExpandingIconButton` (M-06) | feature | TODO |
-| E01-S04-T05 | `MorphIcon` set: play↔pause, menu↔close, sort asc↔desc + crossfade fallback (M-05) | feature | TODO |
-| E01-S04-T06 | `SortableList` (dnd-kit, M-09) + animated row reordering helper for virtual tables (M-08) | feature | TODO |
-| E01-S04-T07 | Undo-delete pattern: soft delete + Sonner countdown toast (M-11) | feature | TODO |
-| E01-S04-T08 | Skeleton set + chart ghost-candle skeleton + segmented data-progress loader (M-12) | feature | TODO |
-| E01-S04-T09 | Reduced-motion handling + Settings toggle. `/__ui` gallery (excluded from prod) with tests. | feature | TODO |
+| E01-S04-T01 | shadcn/ui init (Tailwind v4) + theme tokens (grey black / neon purple / ice white), fonts, base primitives (Button, Input, Tabs, Dialog, Sheet, Tooltip, DropdownMenu, Table, Toast) | feature | DONE |
+| E01-S04-T02 | Motion setup (`LazyMotion`, tokens) + `Button` press (M-01), `TabHighlighter` (M-02), `DirectionalSlide` (M-07), spring panels/side nav (M-10) | feature | DONE |
+| E01-S04-T03 | `AnimatedNumber` with NumberFlow + replay-speed guard (M-03) | feature | DONE |
+| E01-S04-T04 | `ExpandingCard` (M-04) and `ExpandingIconButton` (M-06) | feature | DONE |
+| E01-S04-T05 | `MorphIcon` set: play↔pause, menu↔close, sort asc↔desc + crossfade fallback (M-05) | feature | DONE |
+| E01-S04-T06 | `SortableList` (dnd-kit, M-09) + animated row reordering helper for virtual tables (M-08) | feature | DONE |
+| E01-S04-T07 | Undo-delete pattern: soft delete + Sonner countdown toast (M-11) | feature | DONE |
+| E01-S04-T08 | Skeleton set + chart ghost-candle skeleton + segmented data-progress loader (M-12) | feature | DONE |
+| E01-S04-T09 | Reduced-motion handling + Settings toggle. `/__ui` gallery (excluded from prod) with tests. | feature | DONE |
 
 ### E02 — Market data pipeline · `TODO`
 Depends on: — (upload needs E00-S02-T02/T03) · Reqs: DATA-01, DATA-04, DATA-08/09 · Spec: [MARKET-DATA-SPECIFICATION](../specs/MARKET-DATA-SPECIFICATION.md)
@@ -240,6 +240,7 @@ Depends on: E01, E00-S02-T04/T07/T09 · Reqs: AUTH-01…10, NFR-10 · Spec: [SEC
 | E03-S01-T05 | `GET /api/session`, `POST /api/auth/logout` | feature | TODO |
 | E03-S01-T06 | CSRF middleware (Origin + JSON content type) | feature | TODO |
 | E03-S01-T07 | Auth middleware (valid cookie + user exists) | feature | TODO |
+| E03-S01-T08 [CHANGE] | Move API tests to `@cloudflare/vitest-pool-workers` (local D1/R2) as testing strategy §2 says. E01 runs them in plain Node because the pool needs Vitest 4 and the repo uses Vitest 5: pin a supported pair or wait for a release. | change | TODO |
 
 #### E03-S02 — Login experience · `TODO`
 *As a new visitor, I can sign in within one click and understand what is stored.*
@@ -463,6 +464,7 @@ Depends on: E04-S01 (manifest), E07-S03-T01 · Reqs: SES-01…11, EXP-01…05
 |---|---|---|---|
 | E10-S02-T01 | Dexie schema (`sessions`, `partitions`, `settings`) + debounced autosave | feature | TODO |
 | E10-S02-T02 | Restore session on reload (engine restore-by-replay) | feature | TODO |
+| E10-S02-T03 [CHANGE] | Move the motion preference (`src/ui/motion/motion-preference.ts`, localStorage key `vooruit.motion`) into the Dexie `settings` store, keeping the old value | change | TODO |
 
 #### E10-S03 — JSON export and import · `TODO`
 **Acceptance:** J-03 passes. Invalid files show human-readable errors. Unknown major versions are refused.

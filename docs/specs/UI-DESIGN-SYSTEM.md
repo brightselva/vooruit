@@ -112,7 +112,7 @@ On mobile, panels become bottom sheets (M-10) and the chart takes the full width
 |---|---|
 | shadcn primitives (restyled) | `src/ui/primitives/*` |
 | Theme tokens | `src/ui/theme.css` |
-| Motion tokens and reusable motion components (`PressableButton` variant, `TabHighlighter`, `ExpandingCard`, `ExpandingIconButton`, `MorphIcon`, `DirectionalSlide`, `AnimatedNumber`, `SortableList`, `UndoToast`, `Skeleton*`) | `src/ui/motion/*` |
-| Dev-only component gallery (every pattern + reduced-motion toggle) | `/__ui` route, excluded from production builds |
+| Motion tokens (`tokens.ts`), `MotionProvider` (LazyMotion `domAnimation` + MotionConfig from the in-app setting) and `LayoutMotion` (lazy `domMax`), the motion setting (`motion-preference.ts`) and the patterns: `Button` press (M-01, in `primitives/button.tsx`), `TabHighlighter` (M-02, used by `primitives/tabs.tsx`), `AnimatedNumber` (M-03), `ExpandingCard` (M-04), `MorphIcon` + `IconSwap` (M-05), `ExpandingIconButton` (M-06), `DirectionalSlide` (M-07), `useRowReorderLayout` (M-08), `SortableList` (M-09), spring `Sheet` (M-10, in `primitives/sheet.tsx`), `useUndoDelete` + `CountdownRing` (M-11), `Skeleton`, `ChartSkeleton`, `SegmentedProgress` (M-12) | `src/ui/motion/*` |
+| Dev-only component gallery (every pattern + reduced-motion toggle) | `/__ui` route, excluded from production builds (checked by `npm run check:bundle` and the smoke test) |
 
-Every motion component has a unit test for reduced-motion behaviour and a Playwright visual check in the gallery.
+Every motion component has a unit test for reduced-motion behaviour and a Playwright behaviour check in the gallery, run with and without `prefers-reduced-motion`. Pixel screenshot baselines are not used yet: they must be generated on the CI's Linux image to be stable.

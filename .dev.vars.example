@@ -1,0 +1,5 @@
+# Copy to .dev.vars (git-ignored) for `wrangler pages dev`. Never commit real values.
+# At least 32 random bytes, e.g. `openssl rand -base64 48`.
+SESSION_SECRET=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=

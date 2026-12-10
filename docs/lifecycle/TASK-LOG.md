@@ -28,3 +28,26 @@
 | 17 | ISS-010 | chore | R-006 | 2026-12-10 09:11:50 | 2026-12-10 09:12:19 | — | PARTIAL | Rewritten local branches; old→new hash map in PROJECT-SUMMARY R-006 | Authorship rewritten to brightselva, trees verified identical. Waiting for the owner's force-push of `main`. |
 | 18 | ISS-010 | chore | R-006 | 2026-12-10 09:15:49 | 2026-12-10 09:16:23 | — | DONE | `main` = `eaffd9a` on GitHub | Owner force-pushed `main` (first attempt failed auth; second succeeded). Repo push via Keychain verified. Stale remote branches deleted. |
 | 19 | E00-S01-T10 | chore | R-005 | 2026-12-10 09:17:00 | 2026-12-10 09:17:08 | 8s | DONE | Merge commit `d9a35ba` | PR #3 merged into `main` on the owner's instruction |
+| 20 | E01 | — | R-007 | 2026-12-10 17:31:46 | 2026-12-10 17:55:22 | 23m 36s | PARTIAL | Branch `feat/E01-tooling-skeleton` | Whole-epic window. Tasks below ran interleaved inside it, so they have no own times. 21/22 DONE. |
+| 21 | E01-S01-T01 | feature | R-007 | — | — | — | DONE | `package.json`, `tsconfig*.json`, `vite.config.ts`, `index.html`, `src/main.tsx`, `src/app/app.tsx` | TS pinned to 6.0.x (ISS-012) |
+| 22 | E01-S01-T02 | feature | R-007 | — | — | — | DONE | `src/ui/theme.css`, `src/app/layout/*`, `src/app/workspace-page.tsx` | Tokens per design system §2.1; dark only |
+| 23 | E01-S01-T03 | feature | R-007 | — | — | — | DONE | `src/app/routes.ts`, `router.ts`, `not-found-page.tsx`, `src/features/{auth,help}` | Session loader added in E03-S02-T03 |
+| 24 | E01-S01-T04 | chore | R-007 | — | — | — | DONE | `eslint.config.js`, `.prettierrc.json`, `knip.json`, `tests/lint/boundaries.test.ts` | import-x instead of eslint-plugin-import; 7 boundary tests |
+| 25 | E01-S01-T05 | chore | R-007 | — | — | — | DONE | READMEs in `src/**`, `functions/`, `migrations/`, `tools/data-pipeline/`, `tests/` |  |
+| 26 | E01-S02-T01 | chore | R-007 | — | — | — | DONE | `vitest.config.ts`, `tests/setup/dom.ts` | Projects unit/dom/api; 90% gates on core and _lib |
+| 27 | E01-S02-T02 | chore | R-007 | — | — | — | DONE | `playwright.config.ts`, `tests/e2e/smoke.spec.ts` | Smoke runs on the prod build via `wrangler pages dev` |
+| 28 | E01-S02-T03 | chore | R-007 | — | — | — | DONE | `.github/workflows/ci.yml` | Not yet run on GitHub (ISS-011) |
+| 29 | E01-S02-T04 | chore | R-007 | — | — | — | DONE | `.size-limit.json`, `scripts/assert-prod-bundle.mjs`, `.github/dependabot.yml` | 196.4 KB gz of 300 KB |
+| 30 | E01-S03-T01 | chore | R-007 | — | — | — | DONE | `wrangler.toml`, `public/_routes.json`, `public/_headers` | Placeholder D1 ids (ISS-015); assetsInlineLimit 0 (ISS-014) |
+| 31 | E01-S03-T02 | feature | R-007 | — | — | — | DONE | `functions/api/{health,_middleware,[[path]]}.ts`, `functions/_lib/{http,env}.ts` + tests | 100% coverage on functions |
+| 32 | E01-S03-T03 | chore | R-007 | — | — | — | DONE | `.dev.vars.example`, `README.md`, `dev:api`/`preview` scripts |  |
+| 33 | E01-S03-T04 | chore | R-007 | — | — | — | BLOCKED | — | Needs E00-S02-T04/T05 |
+| 34 | E01-S04-T01 | feature | R-007 | — | — | — | DONE | `components.json`, `src/ui/primitives/*`, `src/ui/cn.ts` | + RadioGroup, Skeleton. shadcn CLI installed a stray `cn` package; removed |
+| 35 | E01-S04-T02 | feature | R-007 | — | — | — | DONE | `src/ui/motion/{tokens,motion-provider,dom-max,tab-highlighter,directional-slide}.ts(x)`, `primitives/{button,tabs,sheet}.tsx`, `src/app/layout/side-nav.tsx` |  |
+| 36 | E01-S04-T03 | feature | R-007 | — | — | — | DONE | `src/ui/motion/animated-number.tsx` |  |
+| 37 | E01-S04-T04 | feature | R-007 | — | — | — | DONE | `src/ui/motion/{expanding-card,expanding-icon-button}.tsx` |  |
+| 38 | E01-S04-T05 | feature | R-007 | — | — | — | DONE | `src/ui/motion/morph-icon.tsx` |  |
+| 39 | E01-S04-T06 | feature | R-007 | — | — | — | DONE | `src/ui/motion/{sortable-list.tsx,animated-rows.ts}` |  |
+| 40 | E01-S04-T07 | feature | R-007 | — | — | — | DONE | `src/ui/motion/{undo-delete,countdown-ring}.tsx` |  |
+| 41 | E01-S04-T08 | feature | R-007 | — | — | — | DONE | `src/ui/motion/skeletons.tsx`, `primitives/skeleton.tsx`, CSS in `theme.css` |  |
+| 42 | E01-S04-T09 | feature | R-007 | — | — | — | DONE | `src/ui/motion/motion-preference.ts`, `src/features/settings/*`, `src/app/gallery/*`, `tests/e2e/gallery.spec.ts` | Gallery e2e under both reduced-motion modes |

@@ -1,0 +1,37 @@
+# Cloudflare Pages config (architecture §8). Secrets are never written here:
+# set them with `wrangler pages secret put` or in the dashboard, and locally in .dev.vars.
+name = "vooruit"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[vars]
+GOOGLE_CLIENT_ID = ""          # E00-S02-T07 (public, not a secret)
+R2_ACCOUNT_ID = ""             # E00-S02-T01 (public, not a secret)
+R2_BUCKET = "vooruit-market-data"
+
+# Production. Replace database_id with the real id from E00-S02-T04 before the first deploy.
+[[d1_databases]]
+binding = "DB"
+database_name = "vooruit-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "DATA"
+bucket_name = "vooruit-market-data"
+
+# Preview deployments (non-main branches) use their own D1 and the same bucket.
+[env.preview.vars]
+GOOGLE_CLIENT_ID = ""
+R2_ACCOUNT_ID = ""
+R2_BUCKET = "vooruit-market-data"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "vooruit-db-preview"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"
+
+[[env.preview.r2_buckets]]
+binding = "DATA"
+bucket_name = "vooruit-market-data"
